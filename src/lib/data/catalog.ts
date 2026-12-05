@@ -33,6 +33,9 @@ export interface CatalogItem {
   // 2026-08-26) — false for a PT pack or Recovery Room pack. See
   // 0065_catalog_network_eligible.sql.
   networkEligible: boolean;
+  // Founding Member price. Null = legacy rule in podhq-client: 20% off
+  // credit packs, nothing off memberships. See 0111.
+  foundingPriceGBP: number | null;
 }
 
 function mapRow(row: {
@@ -50,6 +53,7 @@ function mapRow(row: {
   enabled: boolean;
   one_time_per_member: boolean;
   network_eligible: boolean;
+  founding_price_gbp: number | null;
 }): CatalogItem {
   return {
     id: row.id,
@@ -66,6 +70,7 @@ function mapRow(row: {
     enabled: row.enabled,
     oneTimePerMember: row.one_time_per_member,
     networkEligible: row.network_eligible,
+    foundingPriceGBP: row.founding_price_gbp === null ? null : Number(row.founding_price_gbp),
   };
 }
 
@@ -118,6 +123,7 @@ export async function createCatalogItem(input: {
   creditsSecondary?: number;
   creditTypeSecondary?: string;
   priceGBP: number;
+  foundingPriceGBP?: number | null;
   oneTimePerMember?: boolean;
 }): Promise<CreateCatalogItemResult> {
   const admin = createAdminClient();
@@ -148,6 +154,7 @@ export async function createCatalogItem(input: {
       credits_secondary: input.creditsSecondary ?? null,
       credit_type_secondary: input.creditTypeSecondary ?? null,
       price_gbp: input.priceGBP,
+      founding_price_gbp: input.foundingPriceGBP ?? null,
       one_time_per_member: input.oneTimePerMember ?? false,
     })
     .select("*")
@@ -163,7 +170,7 @@ export type UpdateCatalogItemResult = { status: "ok" } | { status: "not_found" }
 export async function updateCatalogItem(
   gym: GymName,
   id: number,
-  input: { name: string; label: string; credits: number; priceGBP: number; oneTimePerMember: boolean }
+  input: { name: string; label: string; credits: number; priceGBP: number; foundingPriceGBP: number | null; oneTimePerMember: boolean }
 ): Promise<UpdateCatalogItemResult> {
   const admin = createAdminClient();
   const { data, error } = await admin
@@ -173,6 +180,7 @@ export async function updateCatalogItem(
       label: input.label,
       credits: input.credits,
       price_gbp: input.priceGBP,
+      founding_price_gbp: input.foundingPriceGBP,
       one_time_per_member: input.oneTimePerMember,
       updated_at: new Date().toISOString(),
     })

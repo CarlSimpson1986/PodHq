@@ -12,9 +12,14 @@ export const createCatalogItemSchema = z
     // (src/lib/data/catalog.ts). Defaults to 'pod' server-side if omitted.
     creditType: z.string().min(1).max(40).optional(),
     priceGBP: z.number().positive().max(10000),
+    foundingPriceGBP: z.number().min(0).max(10000).nullable().optional(),
     oneTimePerMember: z.boolean().optional(),
   })
-  .strict();
+  .strict()
+  .refine((d) => d.foundingPriceGBP == null || d.foundingPriceGBP <= d.priceGBP, {
+    message: "The founding price can't be higher than the price.",
+    path: ["foundingPriceGBP"],
+  });
 
 export const updateCatalogItemSchema = z
   .object({
@@ -23,8 +28,13 @@ export const updateCatalogItemSchema = z
     label: z.string().min(1).max(100),
     credits: z.number().int().positive().max(1000),
     priceGBP: z.number().positive().max(10000),
+    foundingPriceGBP: z.number().min(0).max(10000).nullable(),
     oneTimePerMember: z.boolean(),
   })
-  .strict();
+  .strict()
+  .refine((d) => d.foundingPriceGBP === null || d.foundingPriceGBP <= d.priceGBP, {
+    message: "The founding price can't be higher than the price.",
+    path: ["foundingPriceGBP"],
+  });
 
 export const setCatalogItemEnabledSchema = z.object({ gym: z.enum(GYM_NAMES).optional(), enabled: z.boolean() }).strict();

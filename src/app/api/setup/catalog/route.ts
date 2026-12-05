@@ -93,6 +93,7 @@ export async function POST(request: NextRequest) {
       credits: parsed.data.credits,
       creditType: parsed.data.creditType,
       priceGBP: parsed.data.priceGBP,
+      foundingPriceGBP: parsed.data.foundingPriceGBP,
       oneTimePerMember: parsed.data.oneTimePerMember,
     });
     if (result.status === "error") {

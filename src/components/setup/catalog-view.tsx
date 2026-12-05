@@ -31,10 +31,21 @@ interface FormState {
   label: string;
   credits: string;
   priceGBP: string;
+  // Blank = no founding price set (legacy rule: 20% off packs, none on memberships).
+  foundingPriceGBP: string;
   oneTimePerMember: boolean;
 }
 
-const emptyForm: FormState = { name: "", label: "", credits: "", priceGBP: "", oneTimePerMember: false };
+const emptyForm: FormState = { name: "", label: "", credits: "", priceGBP: "", foundingPriceGBP: "", oneTimePerMember: false };
+
+interface ParsedForm {
+  name: string;
+  label: string;
+  credits: number;
+  priceGBP: number;
+  foundingPriceGBP: number | null;
+  oneTimePerMember: boolean;
+}
 
 // Not a closed set in the schema (see CatalogItem's own comment) — plain
 // text so a gym adding a third resource type someday needs no code
@@ -74,24 +85,27 @@ function CatalogSection({
       label: item.label,
       credits: String(item.credits),
       priceGBP: String(item.priceGBP),
+      foundingPriceGBP: item.foundingPriceGBP === null ? "" : String(item.foundingPriceGBP),
       oneTimePerMember: item.oneTimePerMember,
     });
     setError("");
   }
 
-  function parseForm(
-    form: FormState
-  ): { name: string; label: string; credits: number; priceGBP: number; oneTimePerMember: boolean } | null {
+  const FORM_ERROR = "Fill in a name, label, whole-number credits, a price above £0, and (optionally) a founding price no higher than the price.";
+
+  function parseForm(form: FormState): ParsedForm | null {
     const credits = Number(form.credits);
     const priceGBP = Number(form.priceGBP);
+    const foundingPriceGBP = form.foundingPriceGBP.trim() === "" ? null : Number(form.foundingPriceGBP);
     if (!form.name.trim() || !form.label.trim() || !Number.isInteger(credits) || credits <= 0 || !(priceGBP > 0)) return null;
-    return { name: form.name.trim(), label: form.label.trim(), credits, priceGBP, oneTimePerMember: form.oneTimePerMember };
+    if (foundingPriceGBP !== null && !(foundingPriceGBP >= 0 && foundingPriceGBP <= priceGBP)) return null;
+    return { name: form.name.trim(), label: form.label.trim(), credits, priceGBP, foundingPriceGBP, oneTimePerMember: form.oneTimePerMember };
   }
 
   async function handleCreate() {
     const parsed = parseForm(addForm);
     if (!parsed) {
-      setError("Fill in a name, label, whole-number credits, and a price above £0.");
+      setError(FORM_ERROR);
       return;
     }
     setError("");
@@ -121,7 +135,7 @@ function CatalogSection({
   async function handleSaveEdit(id: number) {
     const parsed = parseForm(editForm);
     if (!parsed) {
-      setError("Fill in a name, label, whole-number credits, and a price above £0.");
+      setError(FORM_ERROR);
       return;
     }
     setError("");
@@ -210,6 +224,14 @@ function CatalogSection({
               className={inputClass}
             />
             <input
+              placeholder="Founding Member price (£, optional)"
+              type="number"
+              step="0.01"
+              value={addForm.foundingPriceGBP}
+              onChange={(e) => setAddForm((f) => ({ ...f, foundingPriceGBP: e.target.value }))}
+              className={inputClass}
+            />
+            <input
               placeholder={`Credit type (default "${DEFAULT_CREDIT_TYPE}")`}
               value={addCreditType}
               onChange={(e) => setAddCreditType(e.target.value)}
@@ -220,6 +242,10 @@ function CatalogSection({
             Which credit balance this item grants — most gyms only ever use &quot;pod&quot;. A gym with more than one
             bookable resource type (e.g. a wellness room billed separately) uses a matching second credit type there.
             Can&apos;t be changed once created.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Founding Member price: what members you&apos;ve marked as Founding Members pay. Leave blank for the standard rule
+            (20% off credit packs, no discount on memberships).
           </p>
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             <input
@@ -261,6 +287,7 @@ function CatalogSection({
               <th className="py-2 font-medium">{creditsLabel}</th>
               <th className="py-2 font-medium">Credit type</th>
               <th className="py-2 font-medium">Price</th>
+              <th className="py-2 font-medium">Founding</th>
               <th className="py-2 font-medium">One-time</th>
               <th className="py-2 font-medium">Status</th>
               <th className="py-2 font-medium" />
@@ -269,7 +296,7 @@ function CatalogSection({
           {CATEGORY_ORDER.filter((cat) => items.some((i) => categoryFor(i) === cat)).map((cat) => (
               <tbody key={cat}>
                 <tr>
-                  <td colSpan={8} className="pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <td colSpan={9} className="pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     {cat}
                   </td>
                 </tr>
@@ -327,6 +354,17 @@ function CatalogSection({
                             </td>
                             <td className="py-2">
                               <input
+                                type="number"
+                                step="0.01"
+                                placeholder="—"
+                                aria-label="Founding Member price"
+                                value={editForm.foundingPriceGBP}
+                                onChange={(e) => setEditForm((f) => ({ ...f, foundingPriceGBP: e.target.value }))}
+                                className={`${inputClass} w-24`}
+                              />
+                            </td>
+                            <td className="py-2">
+                              <input
                                 type="checkbox"
                                 checked={editForm.oneTimePerMember}
                                 onChange={(e) => setEditForm((f) => ({ ...f, oneTimePerMember: e.target.checked }))}
@@ -362,6 +400,9 @@ function CatalogSection({
                               {isCombo && ` + ${item.creditTypeSecondary}`}
                             </td>
                             <td className="py-2 tabular-nums text-foreground">{formatGBP(item.priceGBP)}</td>
+                            <td className="py-2 tabular-nums text-muted-foreground">
+                              {item.foundingPriceGBP === null ? "—" : formatGBP(item.foundingPriceGBP)}
+                            </td>
                             <td className="py-2 text-muted-foreground">{item.oneTimePerMember ? "Yes" : "—"}</td>
                             <td className="py-2">
                               <span className={item.enabled ? "text-foreground" : "text-muted-foreground"}>

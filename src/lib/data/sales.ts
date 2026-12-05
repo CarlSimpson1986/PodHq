@@ -126,6 +126,12 @@ export async function compCreditPack(gym: GymName, memberId: number, packId: str
   const result = await grantCreditToMember(gym, memberId, pack.credits, actor, pack.itemId, pack.creditType);
   if (result.status === "not_found") return { status: "not_found" };
   if (result.status === "error") return { status: "error", message: result.message };
+
+  // Combo packs (0111, e.g. Croydon's Gym + Recovery): the second credit.
+  if (pack.creditsSecondary && pack.creditTypeSecondary) {
+    const secondary = await grantCreditToMember(gym, memberId, pack.creditsSecondary, actor, pack.itemId, pack.creditTypeSecondary);
+    if (secondary.status === "error") return { status: "error", message: secondary.message };
+  }
   return { status: "ok", newBalance: result.newBalance };
 }
 
@@ -271,6 +277,10 @@ export async function createPackCheckoutSession(
           packageId: pack.itemId,
           creditType: pack.creditType,
           networkEligible: String(pack.networkEligible),
+          // Combo packs only: podhq-client's webhook grants this second credit too.
+          ...(pack.creditsSecondary && pack.creditTypeSecondary
+            ? { creditsSecondary: String(pack.creditsSecondary), creditTypeSecondary: pack.creditTypeSecondary }
+            : {}),
         },
         return_url: `${origin}/pods/members/${memberId}?checkout_session_id={CHECKOUT_SESSION_ID}`,
       },
@@ -454,6 +464,10 @@ export async function chargeSavedCardForPack(
           packageId: pack.itemId,
           creditType: pack.creditType,
           networkEligible: String(pack.networkEligible),
+          // Combo packs only: podhq-client's webhook grants this second credit too.
+          ...(pack.creditsSecondary && pack.creditTypeSecondary
+            ? { creditsSecondary: String(pack.creditsSecondary), creditTypeSecondary: pack.creditTypeSecondary }
+            : {}),
         },
       },
       { idempotencyKey: crypto.randomUUID(), ...requestOptions }

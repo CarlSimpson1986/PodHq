@@ -82,6 +82,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 71. **Stable paging order** — paged Revenue/attendance loops `.order("id")`; blank `sold_to` skipped. #72.
 72. **Croydon added** — PDK, app-only, owner Sahir. Rooms `0110`; member app "opening soon" mode (pre-sales via own Stripe only). Catalog/PDK IDs pending. #73.
 73. **Challenges Phase 1** (`/challenges`, `0109`) — official session challenges; members join in podhq-client's new `/community`. #74.
+74. **Founding price per item + combo packs + Croydon catalog** (`0111`) — Setup "Founding" column; staff comp/sell grant combo credits. #75.
 
 ## Database schema
 
