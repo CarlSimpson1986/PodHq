@@ -105,6 +105,17 @@ const NAV_ITEMS = [
     ),
   },
   {
+    href: "/challenges",
+    label: "Challenges",
+    icon: (
+      <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.5}>
+        <path d="M6 3h8v4a4 4 0 0 1-8 0V3Z" strokeLinejoin="round" />
+        <path d="M6 4.5H3.5v1a3 3 0 0 0 2.6 3M14 4.5h2.5v1a3 3 0 0 1-2.6 3" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M10 11v3M7 17h6M8 14h4v3H8z" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
     href: "/chat-questions",
     label: "Chat Questions",
     icon: (
