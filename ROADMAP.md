@@ -80,6 +80,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 69. **App lead nurture via Brevo** (`0106`) — consenting signups → gym Brevo list; purchase removes. #70.
 70. **Hove PDK unlock + booking-length access** (`0107`) — group + (10-15) its missing access rule; cron drops members 5 min post-slot. (10-16) re-add 400 fixed; `0108` same for Fairford Leys. Live test pending. #71.
 71. **Stable paging order** — paged Revenue/attendance loops `.order("id")`; blank `sold_to` skipped. #72.
+72. **Croydon added** (podHq gym list only) — PDK, app-only, owner Sahir; DB rows/client list/PDK IDs pending. #73.
 
 ## Database schema
 
@@ -127,48 +128,22 @@ change to this shared DB needs noting on both sides — see its ROADMAP.md too.
 
 **`users_gyms`** (app-managed) — maps `user_id` to `gym` (must match `Revenue.gym` exactly) and `role`. `role='admin'` has `gym = NULL` and bypasses gym filtering server-side; `role='owner'` has exactly one gym.
 
-**Exact gym name strings** (used verbatim in `gym` columns, RLS policies, user assignments):
-
-1. Aylesbury Berryfields
-2. Basingstoke
-3. Berkhamsted
-4. Crewe
-5. Fairford Leys
-6. Hackney
-7. Hove
-8. Kingston upon Thames
-9. Milton Keynes
-10. Oxford East
+**Exact gym name strings** (verbatim in `gym` columns, RLS policies, user assignments; source of truth `GYM_NAMES` in `src/lib/data/types.ts`, mirrored in podhq-client `src/lib/gym.ts` and the UiPath project): Aylesbury Berryfields · Basingstoke · Berkhamsted · Crewe · Croydon · Fairford Leys · Hackney · Hove · Kingston upon Thames · Milton Keynes · Oxford East.
 
 ## Auth pattern in server-side code
 
-**Never query `users_gyms` (or any table) via the session-scoped client
-relying on RLS as the actual authorization check — use the service-role
-client after verifying the session separately.** RLS is defense-in-depth,
-not the primary authorization path. Found 2026-07-26: `getGymScope` used
-the session client and depended on RLS's `auth.uid()` check, which
-transiently failed on a token-refresh timing gap, giving a real admin a
-silent empty result indistinguishable from "no gym assigned." Fixed by
-having `getGymScope` take just `userId` (verified by the caller via
-`getUser()`) and query via `createAdminClient()` instead. Any new
-data-layer function should do the same — verify the session once, then
-query via the admin client, matching `src/lib/data/`.
+**Verify the session once (`getUser()`), then query via `createAdminClient()`
+— never rely on RLS through the session client as the authorization check.**
+RLS is defense-in-depth only (2026-07-26: a token-refresh gap made
+`getGymScope` silently return nothing for a real admin). Match `src/lib/data/`.
 
 ## Data pipeline
 
-**Supabase/PostgREST caps a single request at 1000 rows and truncates
-silently past that — no error, just fewer rows than actually match.**
-Confirmed 2026-07-26: an unpaginated query over 6 months of all-gym
-`Revenue` returned exactly 1000 of 3,739 actual rows. A single month's
-all-gym `Revenue` is already ~926 rows — close enough to the cap that it
-will start truncating as the business grows, even for single-month
-queries. **Every raw-row fetch against `Revenue`/`attendance` must page
-through `.range()` until a partial page comes back** (see the loop pattern
-in `src/lib/data/dashboard.ts` and `src/lib/data/revenue.ts`) rather than
-assume one request returns everything — this bites hardest on multi-month
-range queries (Stage 5's QTD/Last Quarter/YTD/Full Year), but don't assume
-single-month queries are permanently safe either. `count: "exact", head:
-true` queries (row counts, not row data) aren't affected by this cap.
+**Supabase/PostgREST silently truncates any request at 1000 rows** (no
+error). One all-gym `Revenue` month is already ~926 rows, so **every raw-row
+fetch against `Revenue`/`attendance` must page with `.range()` ordered by
+`id` until a partial page comes back** (pattern in `src/lib/data/dashboard.ts`
+/ `revenue.ts`). `count: "exact", head: true` queries are unaffected.
 
 All `Revenue`/`attendance` data is pulled directly from GymFlow and cleaned by
 UiPath automation — nothing is manually typed. Two consequences:

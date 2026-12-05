@@ -3,6 +3,7 @@ export const GYM_NAMES = [
   "Basingstoke",
   "Berkhamsted",
   "Crewe",
+  "Croydon",
   "Fairford Leys",
   "Hackney",
   "Hove",
