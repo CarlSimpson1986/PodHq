@@ -80,7 +80,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 69. **App lead nurture via Brevo** (`0106`) — consenting signups → gym Brevo list; purchase removes. #70.
 70. **Hove PDK unlock + booking-length access** (`0107`) — group + (10-15) its missing access rule; cron drops members 5 min post-slot. (10-16) re-add 400 fixed; `0108` same for Fairford Leys. Live test pending. #71.
 71. **Stable paging order** — paged Revenue/attendance loops `.order("id")`; blank `sold_to` skipped. #72.
-72. **Croydon added** (podHq gym list only) — PDK, app-only, owner Sahir; DB rows/client list/PDK IDs pending. #73.
+72. **Croydon added** — PDK, app-only, owner Sahir. Rooms `0110`; member app "opening soon" mode (pre-sales via own Stripe only). Catalog/PDK IDs pending. #73.
 73. **Challenges Phase 1** (`/challenges`, `0109`) — official session challenges; members join in podhq-client's new `/community`. #74.
 
 ## Database schema
