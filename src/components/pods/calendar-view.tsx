@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GymSelect } from "@/components/ui/gym-select";
 import { EQUIPMENT_TYPES, type EquipmentType, type GymName } from "@/lib/data/types";
@@ -613,6 +614,14 @@ function SlotPanel({
               <button type="button" onClick={handleBook} disabled={booking} className={buttonClass}>
                 {booking ? "Booking..." : "Book"}
               </button>
+              {/* The only other way into a profile is an Access-log entry,
+                  so a member with no unlocks yet (e.g. before a gym opens)
+                  needs this to reach comp / early access. */}
+              {selectedMemberId && (
+                <Link href={`/pods/members/${selectedMemberId}`} className="text-xs text-accent hover:underline">
+                  View profile
+                </Link>
+              )}
             </div>
             {bookError && <p className="mb-3 text-xs text-danger">{bookError}</p>}
 

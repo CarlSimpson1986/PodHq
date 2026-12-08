@@ -67,6 +67,9 @@ export function MemberProfileView({
   const [foundingMember, setFoundingMemberState] = useState(profile.foundingMember);
   const [settingFounding, setSettingFounding] = useState(false);
   const [foundingError, setFoundingError] = useState("");
+  const [earlyAccess, setEarlyAccessState] = useState(profile.earlyAccess);
+  const [settingEarlyAccess, setSettingEarlyAccess] = useState(false);
+  const [earlyAccessError, setEarlyAccessError] = useState("");
   const [deleteConfirming, setDeleteConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -119,6 +122,29 @@ export function MemberProfileView({
       setFoundingError("Something went wrong. Try again.");
     } finally {
       setSettingFounding(false);
+    }
+  }
+
+  async function handleToggleEarlyAccess() {
+    setSettingEarlyAccess(true);
+    setEarlyAccessError("");
+    const next = !earlyAccess;
+    try {
+      const res = await fetch(`/api/pods/members/${profile.id}/early-access`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ gym: profile.gym, memberId: profile.id, earlyAccess: next }),
+      });
+      const body = await res.json();
+      if (body.status !== "ok") {
+        setEarlyAccessError(body.message ?? "Could not update early access.");
+        return;
+      }
+      setEarlyAccessState(next);
+    } catch {
+      setEarlyAccessError("Something went wrong. Try again.");
+    } finally {
+      setSettingEarlyAccess(false);
     }
   }
 
@@ -239,6 +265,21 @@ export function MemberProfileView({
           </button>
         </div>
         {foundingError && <p className="mt-1 text-right text-xs text-danger">{foundingError}</p>}
+        <div className="mt-1 flex items-center justify-end gap-2">
+          {earlyAccess && (
+            <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">Early access</span>
+          )}
+          <button
+            type="button"
+            onClick={handleToggleEarlyAccess}
+            disabled={settingEarlyAccess}
+            title="Lets this member book before their gym opens in the app"
+            className="text-xs text-muted-foreground underline decoration-dotted hover:text-foreground disabled:opacity-50"
+          >
+            {settingEarlyAccess ? "Saving..." : earlyAccess ? "Remove early access" : "Give early access (book before opening)"}
+          </button>
+        </div>
+        {earlyAccessError && <p className="mt-1 text-right text-xs text-danger">{earlyAccessError}</p>}
         <div className="mt-3 flex items-center justify-end gap-2 border-t border-card-border pt-3">
           {deleteConfirming ? (
             <>

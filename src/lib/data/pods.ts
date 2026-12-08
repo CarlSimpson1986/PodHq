@@ -73,6 +73,7 @@ export interface MemberProfile {
   createdAt: string;
   creditBalance: number;
   foundingMember: boolean;
+  earlyAccess: boolean;
 }
 
 export interface MemberBooking {
@@ -272,7 +273,7 @@ export async function getMemberProfile(memberId: number): Promise<MemberProfile 
   const { data, error } = await admin
     .from("members")
     .select(
-      "id, name, gym, mobile_number, gender, address_line1, address_line2, address_city, address_postcode, waiver_signed_name, waiver_signed_at, created_at, founding_member"
+      "id, name, gym, mobile_number, gender, address_line1, address_line2, address_city, address_postcode, waiver_signed_name, waiver_signed_at, created_at, founding_member, early_access"
     )
     .eq("id", memberId)
     .maybeSingle();
@@ -297,6 +298,7 @@ export async function getMemberProfile(memberId: number): Promise<MemberProfile 
     waiverSignedAt: data.waiver_signed_at,
     createdAt: data.created_at,
     foundingMember: data.founding_member,
+    earlyAccess: data.early_access,
     creditBalance: (balance as number) ?? 0,
   };
 }
@@ -591,6 +593,36 @@ export async function setFoundingMember(gym: GymName, memberId: number, founding
     userId: actor.userId,
     eventType: "staff_founding_member_set",
     detail: JSON.stringify({ gym, memberId, foundingMember }),
+  });
+
+  return { status: "ok" };
+}
+
+export type SetEarlyAccessResult = { status: "ok" } | { status: "not_found" } | { status: "error"; message: string };
+
+/**
+ * Lets one member book and waitlist at a gym that is still "opening soon"
+ * in podhq-client (OPENING_SOON_GYMS), e.g. the owner testing before
+ * launch. Staff-granted only; see 0113_member_early_access.sql.
+ */
+export async function setEarlyAccess(gym: GymName, memberId: number, earlyAccess: boolean, actor: StaffActor): Promise<SetEarlyAccessResult> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("members")
+    .update({ early_access: earlyAccess })
+    .eq("id", memberId)
+    .eq("gym", gym)
+    .select("id")
+    .maybeSingle();
+
+  if (error) return { status: "error", message: error.message };
+  if (!data) return { status: "not_found" };
+
+  await logAuthEvent({
+    email: actor.email,
+    userId: actor.userId,
+    eventType: "staff_early_access_set",
+    detail: JSON.stringify({ gym, memberId, earlyAccess }),
   });
 
   return { status: "ok" };

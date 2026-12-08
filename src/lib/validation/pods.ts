@@ -63,6 +63,14 @@ export const setFoundingMemberSchema = z
   })
   .strict();
 
+export const setEarlyAccessSchema = z
+  .object({
+    gym: z.enum(GYM_NAMES).optional(),
+    memberId: z.number().int().positive(),
+    earlyAccess: z.boolean(),
+  })
+  .strict();
+
 export const deleteMemberSchema = z
   .object({
     gym: z.enum(GYM_NAMES).optional(),
