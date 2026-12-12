@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { addToAccessGroup, ensureAccessHolder, getSystemToken, virtualRead, type NewHolder } from "@/lib/pdk";
+import { addToAccessGroup, DEFAULT_ACCESS_GROUP, ensureAccessHolder, getSystemToken, virtualRead, type NewHolder } from "@/lib/pdk";
 
 // Used when podhq-client doesn't send accessUntil (an older client build):
 // long enough to cover any slot plus its grace period, still time-limited.
@@ -41,6 +41,10 @@ export async function POST(request: NextRequest) {
     // End of the booking's unlock window (ISO) — when the member comes
     // back out of the access group at app-managed gyms (0107).
     accessUntil?: string;
+    // The room's PDK group (pod_resources.provider_config.accessGroup,
+    // 0114) — Hove's Gym and Recovery rooms each have their own. Omitted
+    // by older client builds and rooms without one: "Booking Access".
+    accessGroup?: string;
   };
   try {
     body = await request.json();
@@ -56,6 +60,11 @@ export async function POST(request: NextRequest) {
   if (!systemId || !cloudNodeId || !deviceId || (!body.holderId && !newHolder?.firstName)) {
     return NextResponse.json({ status: "error", message: "Missing required fields." }, { status: 400 });
   }
+
+  const groupName =
+    typeof body.accessGroup === "string" && body.accessGroup.trim() && body.accessGroup.length <= 100
+      ? body.accessGroup.trim()
+      : DEFAULT_ACCESS_GROUP;
 
   const accessUntilMs = body.accessUntil ? Date.parse(body.accessUntil) : NaN;
   const expiresAt = new Date(Number.isNaN(accessUntilMs) ? Date.now() + DEFAULT_GRANT_MS : accessUntilMs);
@@ -80,7 +89,7 @@ export async function POST(request: NextRequest) {
 
     let linked = false;
     if (!holderId && newHolder) {
-      holderId = await ensureAccessHolder(systemId, systemToken, newHolder, { addToGroup: !appManagesGroup });
+      holderId = await ensureAccessHolder(systemId, systemToken, newHolder, { addToGroup: !appManagesGroup, groupName });
       linked = true;
     }
 
@@ -95,7 +104,7 @@ export async function POST(request: NextRequest) {
       if (grantError) {
         throw new Error(`Could not record access grant: ${grantError.message}`);
       }
-      await addToAccessGroup(systemId, systemToken, holderId!);
+      await addToAccessGroup(systemId, systemToken, holderId!, groupName);
       linked = true;
     }
 
@@ -111,7 +120,7 @@ export async function POST(request: NextRequest) {
       // this gets a fresh one instead of retrying with the stale one.
       const retryToken = await getSystemToken(systemId);
       if (!linked) {
-        await addToAccessGroup(systemId, retryToken, holderId!);
+        await addToAccessGroup(systemId, retryToken, holderId!, groupName);
       }
       await new Promise((resolve) => setTimeout(resolve, 2000));
       result = await virtualRead(retryToken, ids);

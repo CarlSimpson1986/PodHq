@@ -39,3 +39,22 @@ describe("addToAccessGroup", () => {
     await expect(addToAccessGroup("sys", "token", "holder")).rejects.toThrow("PDK add-to-group failed: 500");
   });
 });
+
+describe("addToAccessGroup group name", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("looks up the named group instead of Booking Access", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify([{ id: "g-gym", name: "Gym Access" }]), { status: 200 }))
+      .mockResolvedValueOnce(new Response("", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await addToAccessGroup("sys", "token", "holder", "Gym Access");
+    expect(String(fetchMock.mock.calls[0][0])).toContain("search=Gym%20Access");
+    expect(String(fetchMock.mock.calls[1][0])).toContain("/groups/g-gym");
+  });
+
+  it("fails clearly when the named group is missing", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(new Response(JSON.stringify([{ id: "g", name: "Gym Access" }]), { status: 200 })));
+    await expect(addToAccessGroup("sys", "token", "holder")).rejects.toThrow('PDK group "Booking Access" not found');
+  });
+});

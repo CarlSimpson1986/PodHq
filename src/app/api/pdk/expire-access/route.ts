@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { addToAccessGroup, getSystemToken, removeFromAccessGroup } from "@/lib/pdk";
+import { addToAccessGroup, DEFAULT_ACCESS_GROUP, getSystemToken, removeFromAccessGroup } from "@/lib/pdk";
 
 // Vercel Cron, every 5 minutes (vercel.json). Takes members back out of a
 // PDK access group once their booking's unlock window has ended, at gyms
@@ -32,6 +32,25 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ status: "error", message: "Could not load grants." }, { status: 500 });
   }
 
+  // A grant doesn't record which room's group it was for, so removal
+  // covers every group this system's rooms use (0114: Hove has "Gym
+  // Access" and "Recovery Access"). Removing a holder who isn't in a group
+  // is a harmless 404. Only holders with an expired app grant are ever
+  // touched, so people PDK manages by hand (e.g. Staff) are unaffected.
+  const { data: resourceRows } = await admin
+    .from("pod_resources")
+    .select("provider_config")
+    .eq("access_provider", "pdk");
+  const groupsBySystem = new Map<string, Set<string>>();
+  for (const row of (resourceRows ?? []) as { provider_config: { systemId?: string; accessGroup?: string } | null }[]) {
+    const systemId = row.provider_config?.systemId;
+    if (!systemId) continue;
+    const set = groupsBySystem.get(systemId) ?? new Set<string>();
+    set.add(row.provider_config?.accessGroup || DEFAULT_ACCESS_GROUP);
+    groupsBySystem.set(systemId, set);
+  }
+  const groupsFor = (systemId: string) => [...(groupsBySystem.get(systemId) ?? new Set([DEFAULT_ACCESS_GROUP]))];
+
   let removed = 0;
   const failures: { id: number; error: string }[] = [];
 
@@ -49,9 +68,13 @@ export async function GET(request: NextRequest) {
 
     try {
       const token = await getSystemToken(grant.system_id);
-      await removeFromAccessGroup(grant.system_id, token, grant.holder_id);
+      for (const groupName of groupsFor(grant.system_id)) {
+        await removeFromAccessGroup(grant.system_id, token, grant.holder_id, groupName);
+      }
       // An unlock for a new booking between the claim and the removal opens
-      // a fresh grant — put them back so that booking still works.
+      // a fresh grant — put them back so that booking still works. Which
+      // room it was for isn't recorded, so they go back into every group
+      // here until that grant expires too (rare race, bounded window).
       const { data: reopened } = await admin
         .from("pdk_access_grants")
         .select("id")
@@ -60,7 +83,9 @@ export async function GET(request: NextRequest) {
         .is("removed_at", null)
         .limit(1);
       if (reopened?.length) {
-        await addToAccessGroup(grant.system_id, token, grant.holder_id);
+        for (const groupName of groupsFor(grant.system_id)) {
+          await addToAccessGroup(grant.system_id, token, grant.holder_id, groupName);
+        }
       }
       removed++;
     } catch (err) {

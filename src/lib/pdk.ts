@@ -8,9 +8,11 @@ import "server-only";
 
 // The PDK group that grants door access at a gym — the same group Carl's
 // first live-tested holder was in (see 0100_pdk_unlock_test_setup.sql).
-// Resolved by exact name at runtime rather than a stored ID, since it's
-// named identically in each PDK system.
-const ACCESS_GROUP_NAME = "Booking Access";
+// Resolved by exact name at runtime rather than a stored ID. The default;
+// a room can name its own group in pod_resources.provider_config.
+// accessGroup (0114: Hove's "Brighton" system has no "Booking Access"
+// group, only "Gym Access" and "Recovery Access", found 2026-12-12).
+export const DEFAULT_ACCESS_GROUP = "Booking Access";
 
 const TIMEOUT_MS = 10000;
 
@@ -70,18 +72,18 @@ export interface NewHolder {
   email: string | null;
 }
 
-async function findAccessGroupId(systemId: string, systemToken: string): Promise<string> {
+async function findAccessGroupId(systemId: string, systemToken: string, groupName: string): Promise<string> {
   const res = await fetch(
-    `https://systems.pdk.io/${systemId}/groups?search=${encodeURIComponent(ACCESS_GROUP_NAME)}&per_page=100`,
+    `https://systems.pdk.io/${systemId}/groups?search=${encodeURIComponent(groupName)}&per_page=100`,
     { headers: { Authorization: `Bearer ${systemToken}` }, signal: AbortSignal.timeout(TIMEOUT_MS) }
   );
   if (!res.ok) {
     throw new Error(`PDK group lookup failed: ${res.status}`);
   }
   const groups: { id: string; name: string }[] = await res.json();
-  const group = groups.find((g) => g.name === ACCESS_GROUP_NAME);
+  const group = groups.find((g) => g.name === groupName);
   if (!group) {
-    throw new Error(`PDK group "${ACCESS_GROUP_NAME}" not found in system ${systemId}`);
+    throw new Error(`PDK group "${groupName}" not found in system ${systemId}`);
   }
   return group.id;
 }
@@ -95,8 +97,13 @@ async function findAccessGroupId(systemId: string, systemToken: string): Promise
 // unlock route adds before every tap, so a member's first tap worked and
 // every later one (second door, retry) failed on this 400 before the door
 // was ever asked to open.
-export async function addToAccessGroup(systemId: string, systemToken: string, holderId: string): Promise<void> {
-  const groupId = await findAccessGroupId(systemId, systemToken);
+export async function addToAccessGroup(
+  systemId: string,
+  systemToken: string,
+  holderId: string,
+  groupName: string = DEFAULT_ACCESS_GROUP
+): Promise<void> {
+  const groupId = await findAccessGroupId(systemId, systemToken, groupName);
   const res = await fetch(`https://systems.pdk.io/${systemId}/holders/${holderId}/groups/${groupId}`, {
     method: "PUT",
     headers: { Authorization: `Bearer ${systemToken}` },
@@ -111,8 +118,13 @@ export async function addToAccessGroup(systemId: string, systemToken: string, ho
 // Removes a holder from the access group when their booking's unlock
 // window has ended, at gyms where our app (not GymFlow) owns the group —
 // see 0107 and /api/pdk/expire-access. A 404 means they're already out.
-export async function removeFromAccessGroup(systemId: string, systemToken: string, holderId: string): Promise<void> {
-  const groupId = await findAccessGroupId(systemId, systemToken);
+export async function removeFromAccessGroup(
+  systemId: string,
+  systemToken: string,
+  holderId: string,
+  groupName: string = DEFAULT_ACCESS_GROUP
+): Promise<void> {
+  const groupId = await findAccessGroupId(systemId, systemToken, groupName);
   const res = await fetch(`https://systems.pdk.io/${systemId}/holders/${holderId}/groups/${groupId}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${systemToken}` },
@@ -137,7 +149,7 @@ export async function ensureAccessHolder(
   systemId: string,
   systemToken: string,
   holder: NewHolder,
-  { addToGroup = true }: { addToGroup?: boolean } = {}
+  { addToGroup = true, groupName = DEFAULT_ACCESS_GROUP }: { addToGroup?: boolean; groupName?: string } = {}
 ): Promise<string> {
   const base = `https://systems.pdk.io/${systemId}`;
   const auth = { Authorization: `Bearer ${systemToken}` };
@@ -178,7 +190,7 @@ export async function ensureAccessHolder(
   }
 
   if (addToGroup) {
-    await addToAccessGroup(systemId, systemToken, holderId);
+    await addToAccessGroup(systemId, systemToken, holderId, groupName);
   }
   return holderId;
 }
