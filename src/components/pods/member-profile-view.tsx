@@ -7,6 +7,8 @@ import type { RefundableTransaction, RefundableTransactionType } from "@/lib/dat
 import type { ActiveMembership, SavedPaymentMethod } from "@/lib/data/sales";
 import type { CatalogItem } from "@/lib/data/catalog";
 import { SellPanel } from "./sell-panel";
+import type { TrialStatus } from "@/lib/trial-status";
+import { TrialTag } from "@/components/trials/trial-tag";
 
 const buttonClass =
   "rounded-md bg-gradient-to-r from-accent to-accent-hover px-3 py-1 text-xs font-medium text-accent-foreground disabled:opacity-50";
@@ -44,6 +46,7 @@ export function MemberProfileView({
   savedPaymentMethod,
   creditPacks,
   membershipTiers,
+  trialStatus,
 }: {
   profile: MemberProfile;
   initialBookings: MemberBooking[];
@@ -52,6 +55,7 @@ export function MemberProfileView({
   savedPaymentMethod: SavedPaymentMethod | null;
   creditPacks: CatalogItem[];
   membershipTiers: CatalogItem[];
+  trialStatus: TrialStatus | null;
 }) {
   const router = useRouter();
   const [transactions, setTransactions] = useState(initialTransactions);
@@ -202,7 +206,10 @@ export function MemberProfileView({
           &larr; Back
         </button>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl font-semibold text-foreground">{profile.name}</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-semibold text-foreground">{profile.name}</h1>
+            {trialStatus && <TrialTag status={trialStatus} />}
+          </div>
           <div className="flex items-center gap-3">
             <span className="text-sm text-muted-foreground">
               {profile.gym} &middot; {balance} credit{balance === 1 ? "" : "s"}

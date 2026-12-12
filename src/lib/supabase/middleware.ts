@@ -33,6 +33,7 @@ const PUBLIC_API_PREFIXES = ["/api/auth/"];
 // /api/assist/digest. /api/brevo/lead: podhq-client's server, shared
 // secret, same as /api/pdk/unlock. /api/pdk/expire-access: 5-minute
 // Vercel Cron (CRON_SECRET), same reason as /api/door-history/sync.
+// /api/trials/brevo-sync: daily Vercel Cron (CRON_SECRET), same again.
 const PUBLIC_API_EXACT_PATHS = [
   "/api/health",
   "/api/assist/digest",
@@ -41,6 +42,7 @@ const PUBLIC_API_EXACT_PATHS = [
   "/api/door-history/sync",
   "/api/pdk/expire-access",
   "/api/brevo/lead",
+  "/api/trials/brevo-sync",
 ];
 
 function isPublicPath(pathname: string) {

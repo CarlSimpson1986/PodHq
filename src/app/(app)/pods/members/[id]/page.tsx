@@ -1,6 +1,7 @@
 import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
 import { getMemberProfile, getBookingsForMember } from "@/lib/data/pods";
+import { getTrialStatusForMember } from "@/lib/data/trials";
 import { getTransactionsForMember } from "@/lib/data/refunds";
 import { getActiveMembershipForMember, getSavedPaymentMethod } from "@/lib/data/sales";
 import { getEnabledCatalogItems } from "@/lib/data/catalog";
@@ -54,13 +55,14 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
     );
   }
 
-  const [bookings, transactions, membership, savedPaymentMethod, creditPacks, membershipTiers] = await Promise.all([
+  const [bookings, transactions, membership, savedPaymentMethod, creditPacks, membershipTiers, trialStatus] = await Promise.all([
     getBookingsForMember(memberId),
     getTransactionsForMember(memberId),
     getActiveMembershipForMember(memberId),
     getSavedPaymentMethod(memberId),
     getEnabledCatalogItems(profile.gym, "credit_pack"),
     getEnabledCatalogItems(profile.gym, "membership"),
+    getTrialStatusForMember(memberId),
   ]);
 
   return (
@@ -73,6 +75,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
         savedPaymentMethod={savedPaymentMethod}
         creditPacks={creditPacks}
         membershipTiers={membershipTiers}
+        trialStatus={trialStatus}
       />
     </div>
   );

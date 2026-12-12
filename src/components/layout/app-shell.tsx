@@ -105,6 +105,16 @@ const NAV_ITEMS = [
     ),
   },
   {
+    href: "/trials",
+    label: "Trials",
+    icon: (
+      <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.5}>
+        <path d="M10.5 3H16a1 1 0 0 1 1 1v5.5L9.5 17 3 10.5 10.5 3Z" strokeLinejoin="round" />
+        <circle cx="13.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    ),
+  },
+  {
     href: "/challenges",
     label: "Challenges",
     icon: (

@@ -14,6 +14,8 @@ import { GymDownAlerts } from "@/components/dashboard/gym-down-alerts";
 import { ArpmByGym } from "@/components/dashboard/arpm-by-gym";
 import { DigestCard } from "@/components/dashboard/digest-card";
 import { getLatestDigest } from "@/lib/assist/digest";
+import { getTrialMembers } from "@/lib/data/trials";
+import { summariseTrials, type TrialSummary } from "@/lib/trial-status";
 
 export default async function DashboardPage() {
   const supabase = await createSessionClient();
@@ -44,12 +46,14 @@ export default async function DashboardPage() {
   const summary = await getDashboardSummary(scope, month);
 
   if (scope.role === "owner") {
-    const [memberHighlights, pnl, outgoingsHistory, digest] = await Promise.all([
+    const [memberHighlights, pnl, outgoingsHistory, digest, trialMembers] = await Promise.all([
       getMemberHighlights(scope.gym, month),
       getPnlSummary(scope, null, month),
       getOutgoingsHistory(scope.gym),
       getLatestDigest(scope.gym),
+      getTrialMembers(scope.gym),
     ]);
+    const trials = summariseTrials(trialMembers.map((m) => m.status));
 
     const enteredCategories = new Set(outgoingsHistory.map((row) => row.category));
     const missingOutgoingsCategories = OUTGOING_CATEGORIES.filter((c) => !enteredCategories.has(c));
@@ -96,6 +100,8 @@ export default async function DashboardPage() {
           />
         </div>
 
+        <TrialCards trials={trials} />
+
         <div className="mt-4">
           <AtRiskPreview members={memberHighlights.topAtRisk} totalAtRisk={memberHighlights.atRiskCount} />
         </div>
@@ -110,7 +116,8 @@ export default async function DashboardPage() {
     );
   }
 
-  const trend = await getRevenueTrend(null, 12, month);
+  const [trend, trialMembers] = await Promise.all([getRevenueTrend(null, 12, month), getTrialMembers(null)]);
+  const trials = summariseTrials(trialMembers.map((m) => m.status));
   const previousMonth = formatMonthLabel(shiftMonth(month, -1));
 
   return (
@@ -148,6 +155,8 @@ export default async function DashboardPage() {
         />
       </div>
 
+      <TrialCards trials={trials} />
+
       {summary.gymsDownAlert && summary.gymsDownAlert.length > 0 && (
         <div className="mt-4">
           <GymDownAlerts alerts={summary.gymsDownAlert} />
@@ -169,6 +178,21 @@ export default async function DashboardPage() {
       <div className="mt-4">
         <RevenueTrendChart data={trend} />
       </div>
+    </div>
+  );
+}
+
+// Pod Coach free trial totals (all time) — full list and tags on /trials.
+function TrialCards({ trials }: { trials: TrialSummary }) {
+  return (
+    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <StatCard label="Pod Coach trials active" value={formatNumber(trials.active)} href="/trials" />
+      <StatCard label="Trials converted to paying" value={formatNumber(trials.converted)} href="/trials" />
+      <StatCard
+        label="Trial conversion rate"
+        value={trials.conversionRate === null ? "—" : `${Math.round(trials.conversionRate * 100)}%`}
+        href="/trials"
+      />
     </div>
   );
 }
