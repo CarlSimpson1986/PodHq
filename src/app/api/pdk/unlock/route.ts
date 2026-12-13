@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createStepTimer } from "@/lib/step-timer";
 import { addToAccessGroup, DEFAULT_ACCESS_GROUP, ensureAccessHolder, getSystemToken, virtualRead, type NewHolder } from "@/lib/pdk";
 
 // Used when podhq-client doesn't send accessUntil (an older client build):
@@ -69,14 +70,18 @@ export async function POST(request: NextRequest) {
   const accessUntilMs = body.accessUntil ? Date.parse(body.accessUntil) : NaN;
   const expiresAt = new Date(Number.isNaN(accessUntilMs) ? Date.now() + DEFAULT_GRANT_MS : accessUntilMs);
 
+  // Per-step durations (ms), returned in every response below so
+  // podhq-client can store them with the unlock (pod_access_events.timings_ms,
+  // 0117). "token" near 0 means the cached PDK token was reused.
+  const timer = createStepTimer();
+  const timings = timer.timings;
+
   const admin = createAdminClient();
-  const { data: mapping, error: mappingError } = await admin
-    .from("gym_pdk_mapping")
-    .select("app_manages_access_group")
-    .eq("system_id", systemId)
-    .maybeSingle();
+  const { data: mapping, error: mappingError } = await timer.time("mapping", async () =>
+    admin.from("gym_pdk_mapping").select("app_manages_access_group").eq("system_id", systemId).maybeSingle()
+  );
   if (mappingError) {
-    return NextResponse.json({ status: "error", message: "Could not look up PDK system." }, { status: 500 });
+    return NextResponse.json({ status: "error", message: "Could not look up PDK system.", timings }, { status: 500 });
   }
   // Our app owns the group here (Hove), so it adds before every unlock and
   // the expire-access cron takes them out after. Elsewhere (Fairford Leys)
@@ -85,31 +90,35 @@ export async function POST(request: NextRequest) {
 
   let holderId = body.holderId;
   try {
-    const systemToken = await getSystemToken(systemId);
+    const systemToken = await timer.time("token", () => getSystemToken(systemId));
 
     let linked = false;
     if (!holderId && newHolder) {
-      holderId = await ensureAccessHolder(systemId, systemToken, newHolder, { addToGroup: !appManagesGroup, groupName });
+      holderId = await timer.time("holder", () =>
+        ensureAccessHolder(systemId, systemToken, newHolder, { addToGroup: !appManagesGroup, groupName })
+      );
       linked = true;
     }
 
     if (appManagesGroup) {
       // Recorded before the add, so a member is never in the group without
       // a removal time on record.
-      const { error: grantError } = await admin.rpc("upsert_pdk_access_grant", {
-        p_system_id: systemId,
-        p_holder_id: holderId!,
-        p_expires_at: expiresAt.toISOString(),
-      });
+      const { error: grantError } = await timer.time("grant", async () =>
+        admin.rpc("upsert_pdk_access_grant", {
+          p_system_id: systemId,
+          p_holder_id: holderId!,
+          p_expires_at: expiresAt.toISOString(),
+        })
+      );
       if (grantError) {
         throw new Error(`Could not record access grant: ${grantError.message}`);
       }
-      await addToAccessGroup(systemId, systemToken, holderId!, groupName);
+      await timer.time("group", () => addToAccessGroup(systemId, systemToken, holderId!, groupName));
       linked = true;
     }
 
     const ids = { systemId, cloudNodeId, deviceId, holderId: holderId! };
-    let result = await virtualRead(systemToken, ids);
+    let result = await timer.time("open", () => virtualRead(systemToken, ids));
     if (!result.ok) {
       // Either a just-linked holder's group membership hasn't reached
       // PDK's access evaluation yet, or an already-linked holder was
@@ -118,18 +127,18 @@ export async function POST(request: NextRequest) {
       // unverified live as of writing.
       // Re-fetched: a 401 drops the cached token (see virtualRead), so
       // this gets a fresh one instead of retrying with the stale one.
-      const retryToken = await getSystemToken(systemId);
+      const retryToken = await timer.time("retry_token", () => getSystemToken(systemId));
       if (!linked) {
-        await addToAccessGroup(systemId, retryToken, holderId!, groupName);
+        await timer.time("retry_group", () => addToAccessGroup(systemId, retryToken, holderId!, groupName));
       }
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      result = await virtualRead(retryToken, ids);
+      await timer.time("retry_wait", () => new Promise((resolve) => setTimeout(resolve, 2000)));
+      result = await timer.time("retry_open", () => virtualRead(retryToken, ids));
     }
 
     if (!result.ok) {
-      return NextResponse.json({ status: "error", message: result.detail, holderId }, { status: 502 });
+      return NextResponse.json({ status: "error", message: result.detail, holderId, timings }, { status: 502 });
     }
-    return NextResponse.json({ status: "ok", holderId });
+    return NextResponse.json({ status: "ok", holderId, timings });
   } catch (err) {
     const timedOut = err instanceof Error && err.name === "TimeoutError";
     return NextResponse.json(
@@ -140,6 +149,7 @@ export async function POST(request: NextRequest) {
         // later step failed, podhq-client still saves it rather than
         // creating a duplicate on the member's retry.
         holderId,
+        timings,
       },
       { status: 502 }
     );

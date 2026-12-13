@@ -79,6 +79,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 77. **Hove per-room PDK groups** (`0114`) — rooms name their group (Gym Access / Recovery Access); default stays Booking Access. #78.
 78. **Pod Coach trial tags** (`/trials`) — derived pending/active/expired/converted, dashboard cards, daily Brevo attribute sync. #79.
 79. **Launch-readiness audit** (`0115`-`0116`) — 20-way booking races pass on a local DB; 3hr refund restored; signup email lookup no longer capped at 1000 users. #80.
+80. **Unlock step timings + 5-min waitlist cron** (`0117`) — each unlock stores per-step ms in `pod_access_events.timings_ms` (phone GPS, app checks, podHQ/PDK steps). #81.
 
 ## Database schema
 
