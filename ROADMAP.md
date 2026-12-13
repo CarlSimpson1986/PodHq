@@ -27,7 +27,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 11. **PWA** — descoped 2026-08-06 to podhq-client; `next-pwa` removed.
 12. **Deploy** — live at podhq.vercel.app. Done.
 13. **Admin PDF export** — per-gym P&L PDF. Done.
-14. **Permanent account deletion** (admin) — type-to-confirm UI, audit-logged, FK fix. Verified live.
+14. **Permanent account deletion** (admin) — type-to-confirm, audit-logged. Live.
 15. **Pods backend** (`/pods`) — manual booking, per-gym capacity/hours. RPC verified; UI click-tested live 2026-08-22 (see Stage 19).
 16. **Other income** — `gym_other_income`, feeds P&L + Revenue combined card, kept out of GymFlow Revenue.
 17. **Staff refunds** — Stripe refund API, ledger corrected via `charge.refunded` webhook. Verified live 2026-08-14.
@@ -39,13 +39,13 @@ Full detail in `ROADMAP_HISTORY.md`.
 23. **Brevo + Resend config** (`/setup`, admin) — encrypted per-gym keys. Applied & verified 2026-08-16.
 24. **Health check + tests** — `/api/health`, Vitest added, `resolveGym` duplication consolidated.
 25. **Calendar redesign + gold-to-sidebar-only** — full/partial/empty slot states + waitlist count.
-26. **Shared Auth Site-URL bug** — magic-link callback missing from allowlist. Fixed 2026-08-17.
+26. **Shared Auth Site-URL bug** — callback allowlist. Fixed.
 27. **Revenue month drill-down** (`/revenue`) — GymFlow-style date-range dropdown. Verified live 2026-08-22.
-28. **Setup gym pickers merged** — plus `SECRET_ENCRYPTION_KEY` missing from Vercel Production found & fixed.
+28. **Setup gym pickers merged** — plus missing `SECRET_ENCRYPTION_KEY` fixed.
 29. **Stripe Connect — Hove pilot** — per-gym Connect accounts, direct charges. Verified live end-to-end 2026-08-20.
 30-33. **Hove setup** — pricing, hours, combo memberships, Founding flag. Live.
 34. **Promo codes** — gym-scoped, atomic `redeem_promo_code()` RPC. Live 2026-08-22.
-35. **`members` wiped** — 24 QA rows, FK-ordered, 2026-08-22.
+35. **`members` wiped** — 24 QA rows, 2026-08-22.
 36. **`cancel_booking()` 3hr window** (`0046`) — reverted by `0064`, restored by `0115`.
 37. **Chat Questions + Help FAQ** (`/chat-questions`, `0063`). Live.
 38. **Cross-gym PAYG booking + Access-log fix** — PAYG members can book/waitlist anywhere; fixed Access log's home-gym-only filter.
