@@ -2528,3 +2528,21 @@ Every Hove app unlock failed: podHQ adds the member to the PDK group "Booking Ac
 Carl wanted the member app's 10-day Pod Coach trial tracked with tags, automatic only, visible in podHQ and Brevo. Tags are derived, not stored (`src/lib/trial-status.ts`, tested): **Trial pending** (tapped Start, onboarding not finished), **Trial active**, **Trial expired** (no active paid membership), **Converted** (trial started + active membership now). Conversion rate = converted ÷ (expired + converted). New `/trials` page (nav "Trials": totals, tag filter, list linking to member profiles; owners see their gym only), three trial cards on the dashboard (owner + admin), and the tag next to the name on `/pods/members/[id]`. Brevo: daily cron `/api/trials/brevo-sync` (07:00, CRON_SECRET, added to the middleware's public API list) writes `TRIAL_STATUS` (text) and `TRIAL_ENDS` (date) onto each **consenting** trial member's contact in their gym's own Brevo account; update-only PUT, so members never added to Brevo (no consent) are skipped, never created; attributes are created in each account on first run. No schema change.
 
 **Verified:** tsc/eslint/vitest clean (45). **Not click-tested**; first cron run unverified (check its JSON: synced / not_in_brevo / no_config / failed counts). Lag: Brevo tags can be up to a day behind.
+
+## 80. Launch-readiness audit: 20-way booking races, refund window, signup lookup — 2026-12-13
+
+Carl asked for a full security/infra/performance check before go-live, including "20 users booking at the same time". The load test ran against a **throwaway local Postgres** (Docker, all migrations + stub `auth`/`storage` schemas and empty `Revenue`/`attendance` stub tables), never production, with 20 made-up members, using `pgbench` for 20 truly simultaneous connections. All six scenarios came out right: 20 members for 1 place (1 booked, 19 `slot_full`), one member with 1 credit booking 20 slots (1 booked, balance 0), a 20x double-tap (1 booked), 20 different slots (20 booked), a capacity-5 room (exactly 5), 20 simultaneous cancels of one booking (1 refund). Slowest call 39 ms.
+
+**Fixed:**
+- `0115`: `cancel_booking()` refund cut-off back to **3 hours**. `0046` had set it, but `0064` re-declared the function from an older copy with `'2 hours'`, so members cancelling 2-3h out were refunded while the app said they'd lose the credit. Any future re-declaration must keep 3 hours.
+- `0116` + podhq-client `src/lib/auth/find-auth-user.ts` (tested): signup's existing-account check and the public account-deletion request used `listUsers({ perPage: 1000 })` + `find()`, so only the first 1000 users in the shared project were ever seen; past that an existing email silently got no account and no email. Now an exact lookup via `get_auth_user_id_by_email()` (security definer, service_role only, revoked from anon/authenticated like `0104`).
+
+**Verified:** both migrations on the local DB (2.5h cancel → no refund, 3.5h → refund; lookup case-insensitive; anon/authenticated cannot execute); Carl applied both live 2026-12-13 before the deploy. podhq-client tsc/eslint/vitest clean (257).
+
+**Found, not fixed (Carl to decide):**
+- podHq `vercel.json` has no region (client is `lhr1`); if podHq runs in the default US region, every unlock and podHq query crosses the Atlantic. Check Vercel → Settings → Functions.
+- Client crons are all daily (waitlist expiry 04:00), consistent with the Hobby plan, which also isn't licensed for commercial use. An ignored 15-min waitlist offer isn't passed on until the next trigger.
+- `login_success` email on every sign-in plus booking emails vs Resend free tier (100/day) if any account is on it.
+- Unlock latency: up to ~8 sequential network calls (client checks → podHq hop → PDK OAuth when the in-memory token cache is cold → grant → group → virtualRead, plus a fixed 2s retry wait).
+- `staff-recipients.ts` pages every auth user per staff alert (correct, slow at scale; could use getUserById on the known ids).
+- Unused `insert_own_bookings` RLS policy (`0009`; low risk, anon key is server-only), dead legacy `create_booking(p_gym)` overload without the member lock, no past-slot check on booking, a waitlist offer blocks all bookers in a capacity>1 room. Next.js 16.3.1 → patch (the critical `'use cache'` advisory doesn't apply, neither app uses it).

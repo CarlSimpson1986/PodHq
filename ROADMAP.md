@@ -46,22 +46,13 @@ Full detail in `ROADMAP_HISTORY.md`.
 30-33. **Hove setup** — pricing catalog, 6am–10pm hours, combo memberships (`credits_secondary`), Founding Member flag. Live.
 34. **Promo codes** — gym-scoped, atomic `redeem_promo_code()` RPC. Live 2026-08-22.
 35. **`members` table wiped clean** — all 24 rows were QA/test data; FK-ordered wipe run live 2026-08-22 for a fresh test pass.
-36. **`cancel_booking()` window fixed 2hr→3hr** (`0046`, shared DB) — real GymFlow policy. Live.
+36. **`cancel_booking()` window 2hr→3hr** (`0046`) — real GymFlow policy. Silently reverted by `0064`; restored by `0115` (Stage 79).
 37. **Chat Questions + Help FAQ** (`/chat-questions`) — review queue for unanswered POD-chat questions. `0063`. Live.
 38. **Cross-gym PAYG booking + Access-log fix** — PAYG members can book/waitlist anywhere; fixed Access log's home-gym-only filter.
 39. **Cross-gym booking for members** (`0064`) — `create_booking()`/`cancel_booking()` spend/refund a network top-up for subscribers. Live.
 40. **Network credit scoped to gym packs; chat hardened** (`0065`) — PT/Recovery excluded via `network_eligible`. Both LLM chats got injection resistance.
 41. **"Find a Professional" directory** (`/professionals`, `0066`) — admin PT profile CRUD + inquiries list, feeding podhq-client. Live.
-42. **Hypertrophy A/B/C workout templates** (`0067`) — keyed on `block_type`+`block_started_at`, not a block-row FK. Live.
-43. **Blank first-time exercise weight** (`0068`) — drops `workout_sets.weight_target_kg` NOT NULL. Live.
-44. **Daily activity level (`0069`) + `kettlebells` equipment type** — TDEE now occupational-activity-only. Live.
-45. **Daily habit checklist** (`0070`, `0082`-`0083`) — `member_habits`/`habit_logs`; "Today's Mission" on podhq-client.
-46-48. **Custom-workout formats** (`0071`-`0073`) — rest field, AMRAP, Rounds-For-Time. podhq-client's CrossFit-style work. Live.
-49. **Coaching review** (podhq-client) — injury-keyword, RPE-scaling, block-gate & check-in-pain fixes. See its ROADMAP.md.
-50. **HIIT interval timer + reps tally** (`0074`) — Stage 4 of custom formats. Live.
-51. **Weekly weigh-in + measurements** (`0075`) — `member_body_measurements`, syncs `coach_profiles.weight_kg`. Live.
-52. **Session history + workout stats** (podhq-client) — `/training/history`, fixed HIIT mislabel bug.
-53. **Cardio equipment logging** (`0076`) — `/setup` names machines; `gym_cardio_equipment`/`member_cardio_logs`. Live.
+42-53. **Pod Coach training features** (`0067`-`0076`, `0082`-`0083`) — A/B/C templates, blank first weight, activity level, habits, AMRAP/RFT/HIIT formats, weigh-ins, history, cardio logging. Coaching-review fixes in podhq-client. Live.
 54. **Full security audit, both repos** (`0077`) — 2 parallel audits; one real gap found (missing RLS), fixed same day.
 55. **Pod Assist** (`0078`) — owner/admin AI chat agent (tool-calling only), marketing-playbook tool, digest cron. Live.
 56. **Standalone Stripe + Stripe-fed Revenue** (`0084`) — per-gym key on `/setup`; webhook writes purchases into `Revenue`. Live.
@@ -85,6 +76,9 @@ Full detail in `ROADMAP_HISTORY.md`.
 74. **Founding price per item + combo packs + Croydon catalog** (`0111`) — Setup "Founding" column; staff comp/sell grant combo credits. #75.
 75. **Croydon PDK + GPS** (`0112`) — IDs via PDK API, 3 doors opened via app code path, 300 m geofence. Controller TZ is UTC (fix pre-BST). #76.
 76. **Early access** (`0113`) — staff tick on member profile lets one member book at an opening-soon gym (Sahir, Croydon). Calendar "View profile" link. #77.
+77. **Hove per-room PDK groups** (`0114`) — rooms name their group (Gym Access / Recovery Access); default stays Booking Access. #78.
+78. **Pod Coach trial tags** (`/trials`) — derived pending/active/expired/converted, dashboard cards, daily Brevo attribute sync. #79.
+79. **Launch-readiness audit** (`0115`-`0116`) — 20-way booking races pass on a local DB; 3hr refund restored; signup email lookup no longer capped at 1000 users. #80.
 
 ## Database schema
 
