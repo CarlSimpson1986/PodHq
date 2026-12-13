@@ -35,7 +35,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 19. **Member profiles + Calendar** — `/pods/members/[id]`, `/pods/calendar`. Verified live 2026-08-22.
 20. **Light theme** — content area dark→light w/ WCAG fixes; sidebar reverted to black same day.
 21. **Staff sell/comp + card-on-file + catalog** (`/setup`) — embedded Stripe Checkout, live `catalog_items` table.
-22. **OWASP audit** — critical IDOR fix, Stripe idempotency, TOCTOU fix, atomic rate limiter, dep patches.
+22. **OWASP audit** — IDOR, Stripe idempotency, TOCTOU, atomic rate limiter, dep patches.
 23. **Brevo + Resend config** (`/setup`, admin) — encrypted per-gym keys. Applied & verified 2026-08-16.
 24. **Health check + tests** — `/api/health`, Vitest added, `resolveGym` duplication consolidated.
 25. **Calendar redesign + gold-to-sidebar-only** — full/partial/empty slot states + waitlist count.
@@ -46,7 +46,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 30-33. **Hove setup** — pricing, hours, combo memberships, Founding flag. Live.
 34. **Promo codes** — gym-scoped, atomic `redeem_promo_code()` RPC. Live 2026-08-22.
 35. **`members` wiped** — 24 QA rows, FK-ordered, 2026-08-22.
-36. **`cancel_booking()` window 2hr→3hr** (`0046`) — real GymFlow policy. Silently reverted by `0064`; restored by `0115` (Stage 79).
+36. **`cancel_booking()` 3hr window** (`0046`) — reverted by `0064`, restored by `0115`.
 37. **Chat Questions + Help FAQ** (`/chat-questions`, `0063`). Live.
 38. **Cross-gym PAYG booking + Access-log fix** — PAYG members can book/waitlist anywhere; fixed Access log's home-gym-only filter.
 39. **Cross-gym booking for members** (`0064`) — `create_booking()`/`cancel_booking()` spend/refund a network top-up for subscribers. Live.
@@ -81,6 +81,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 79. **Launch-readiness audit** (`0115`-`0116`) — 20-way booking races pass on a local DB; 3hr refund restored; signup email lookup no longer capped at 1000 users. #80.
 80. **Unlock step timings + 5-min waitlist cron** (`0117`) — each unlock stores per-step ms in `pod_access_events.timings_ms` (phone GPS, app checks, podHQ/PDK steps). #81.
 81. **Track any workout + calisthenics** (`0118`) — home/elsewhere sessions with own A/B/C, 50 new exercises (`dip_bars` equipment), trial onboarding walkthrough (podhq-client). #82.
+82. **Exercise levels + choose harder** (`0119`) — beginners skip 36 risky-alone moves; can tick categories on their profile or pick a one-off harder workout. No auto-graduation. #83.
 
 ## Database schema
 

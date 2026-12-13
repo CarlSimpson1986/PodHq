@@ -2566,3 +2566,11 @@ Steps 1-2 of the trial/coach plan. Almost all code is in podhq-client (its ROADM
 - **`exercise-list.ts`:** 48 calisthenics + Dumbbell Floor Press + Dumbbell Bent-Over Row, so videos can be uploaded via `/exercise-videos`. Carl approved all safety tips 2026-12-13 (sheet: `C:\MyFitPod\exercise-reviews\calisthenics-safety-tips-review.md`). None has a filmed video yet.
 
 **Verified:** `0118` twice on the local DB; podHq tsc clean; member flows click-tested locally (see podhq-client). **Outstanding:** videos for the 50 new exercises; booked pod workout not clicked through post-change; Today's Mission doesn't count home sessions. Pod Assist member-count WIP still uncommitted, deliberately left out of this commit.
+
+## 83. Exercise levels + choose harder exercises (podhq-client) — 2026-12-13
+
+podhq-client gates 36 exercises by experience level (`MIN_LEVEL_BY_KEY`, commit 7349450): barbell lifts, kettlebell swings/cleans, jumping and hanging moves need intermediate; the 2 kettlebell clean-and-press need advanced. Gyms are unmanned, so beginners get machine/cable/dumbbell versions. Carl: no automatic graduation (a member may not have trained consistently); members choose harder work themselves instead.
+
+- **`0119_exercise_category_unlocks.sql`** (applied live by Carl): `coach_profiles.unlocked_exercise_categories text[] not null default '{}'` (categories a beginner ticked on their Coach profile: barbell, dumbbell_cable, kettlebell, jumping, bodyweight) and `workout_sessions.harder boolean not null default false` (one-off "Include harder exercises" / "Harder workout"). Ticks unlock intermediate moves only.
+
+**Verified:** podhq-client tsc/eslint/vitest clean (303); click-tested locally on the test account (profile ticks persist and rebuild the plan; harder full-body, harder/normal focus days and swap lists checked; account restored to Intermediate). **Outstanding:** a booked pod session not clicked through with these changes; Pod Assist WIP still uncommitted.
