@@ -2574,3 +2574,9 @@ podhq-client gates 36 exercises by experience level (`MIN_LEVEL_BY_KEY`, commit 
 - **`0119_exercise_category_unlocks.sql`** (applied live by Carl): `coach_profiles.unlocked_exercise_categories text[] not null default '{}'` (categories a beginner ticked on their Coach profile: barbell, dumbbell_cable, kettlebell, jumping, bodyweight) and `workout_sessions.harder boolean not null default false` (one-off "Include harder exercises" / "Harder workout"). Ticks unlock intermediate moves only.
 
 **Verified:** podhq-client tsc/eslint/vitest clean (303); click-tested locally on the test account (profile ticks persist and rebuild the plan; harder full-body, harder/normal focus days and swap lists checked; account restored to Intermediate). **Outstanding:** a booked pod session not clicked through with these changes; Pod Assist WIP still uncommitted.
+
+## 84. Pod Coach trial messages + 20% first-month offer (podhq-client) — 2026-12-13
+
+Step 3 of the trial/coach plan; all code in podhq-client (7cbc875, detail in its ROADMAP.md). Daily cron `/api/notifications/trial-messages` (10:00 UTC) sends email + push: setup nudge, day 4, 2 days left, trial ended; welcome goes out when the trial starts. Offer: 20% off the first membership payment only, automatic for 7 days after the trial ends, for members who never had a membership (one-off Stripe coupon created on each gym's own Stripe account on first use). Carl's decisions: automatic not a code (podHQ promo codes discount every month), 7-day window, offer mentioned in messages only to members with `marketing_consent_at`. No podHQ schema change. Day 13 is Carl's Brevo automation on TRIAL_STATUS/TRIAL_ENDS.
+
+**Verified:** tests; the trial-ended email received on Carl's test account (member 149). **Outstanding:** other four messages live; a checkout showing the coupon; restore member 149's trial dates after testing.

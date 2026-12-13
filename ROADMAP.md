@@ -26,7 +26,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 10. **Owner restrictions** — gym-scoping audit, all routes/pages. No gaps found (2026-08-02).
 11. **PWA** — descoped 2026-08-06 to podhq-client; `next-pwa` removed.
 12. **Deploy** — live at podhq.vercel.app. Done.
-13. **Admin PDF export** — per-gym P&L PDF for a date range. Done 2026-08-06.
+13. **Admin PDF export** — per-gym P&L PDF. Done.
 14. **Permanent account deletion** (admin) — type-to-confirm UI, audit-logged, FK fix. Verified live.
 15. **Pods backend** (`/pods`) — manual booking, per-gym capacity/hours. RPC verified; UI click-tested live 2026-08-22 (see Stage 19).
 16. **Other income** — `gym_other_income`, feeds P&L + Revenue combined card, kept out of GymFlow Revenue.
@@ -34,7 +34,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 18. **`/pods`→"Access"** — live Kisi door-unlock log, 15s polling on today only.
 19. **Member profiles + Calendar** — `/pods/members/[id]`, `/pods/calendar`. Verified live 2026-08-22.
 20. **Light theme** — content area dark→light w/ WCAG fixes; sidebar reverted to black same day.
-21. **Staff sell/comp + card-on-file + catalog** (`/setup`) — embedded Stripe Checkout, live `catalog_items` table.
+21. **Staff sell/comp + card-on-file + catalog** (`/setup`) — embedded Checkout, `catalog_items`.
 22. **OWASP audit** — IDOR, Stripe idempotency, TOCTOU, atomic rate limiter, dep patches.
 23. **Brevo + Resend config** (`/setup`, admin) — encrypted per-gym keys. Applied & verified 2026-08-16.
 24. **Health check + tests** — `/api/health`, Vitest added, `resolveGym` duplication consolidated.
@@ -82,6 +82,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 80. **Unlock step timings + 5-min waitlist cron** (`0117`) — each unlock stores per-step ms in `pod_access_events.timings_ms` (phone GPS, app checks, podHQ/PDK steps). #81.
 81. **Track any workout + calisthenics** (`0118`) — home/elsewhere sessions with own A/B/C, 50 new exercises (`dip_bars` equipment), trial onboarding walkthrough (podhq-client). #82.
 82. **Exercise levels + choose harder** (`0119`) — beginners skip 36 risky-alone moves; can tick categories on their profile or pick a one-off harder workout. No auto-graduation. #83.
+83. **Trial messages + 20% first-month offer** (podhq-client) — daily email/push through the 10-day trial; automatic offer for 7 days after. #84.
 
 ## Database schema
 
