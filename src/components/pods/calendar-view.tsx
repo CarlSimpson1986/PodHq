@@ -52,6 +52,7 @@ const EQUIPMENT_LABELS: Record<EquipmentType, string> = {
   leg_extension_curl_machine: "Leg extension/curl machine",
   kettlebells: "Kettlebells",
   pull_up_bar: "Pull-up bar",
+  dip_bars: "Dip bars / parallettes",
 };
 
 function formatHour(h: number) {

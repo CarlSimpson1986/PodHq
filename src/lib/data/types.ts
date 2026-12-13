@@ -65,7 +65,8 @@ export type LeadStatus = (typeof LEAD_STATUSES)[number];
 // exactly"). One "cable_machine" category deliberately covers both dual-
 // and single-pulley setups — see that file's own comment.
 // pull_up_bar added 2026-09-06 — confirmed with Carl that Hove has one.
-export const EQUIPMENT_TYPES = ["barbell_rack", "cable_machine", "dumbbells", "leg_extension_curl_machine", "kettlebells", "pull_up_bar"] as const;
+// dip_bars added 2026-12-13 (podhq-client calisthenics: bar dips, L-sits).
+export const EQUIPMENT_TYPES = ["barbell_rack", "cable_machine", "dumbbells", "leg_extension_curl_machine", "kettlebells", "pull_up_bar", "dip_bars"] as const;
 
 export type EquipmentType = (typeof EQUIPMENT_TYPES)[number];
 

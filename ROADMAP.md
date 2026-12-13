@@ -43,11 +43,11 @@ Full detail in `ROADMAP_HISTORY.md`.
 27. **Revenue month drill-down** (`/revenue`) — GymFlow-style date-range dropdown. Verified live 2026-08-22.
 28. **Setup gym pickers merged** — plus `SECRET_ENCRYPTION_KEY` missing from Vercel Production found & fixed.
 29. **Stripe Connect — Hove pilot** — per-gym Connect accounts, direct charges. Verified live end-to-end 2026-08-20.
-30-33. **Hove setup** — pricing catalog, 6am–10pm hours, combo memberships (`credits_secondary`), Founding Member flag. Live.
+30-33. **Hove setup** — pricing, hours, combo memberships, Founding flag. Live.
 34. **Promo codes** — gym-scoped, atomic `redeem_promo_code()` RPC. Live 2026-08-22.
-35. **`members` table wiped clean** — all 24 rows were QA/test data; FK-ordered wipe run live 2026-08-22 for a fresh test pass.
+35. **`members` wiped** — 24 QA rows, FK-ordered, 2026-08-22.
 36. **`cancel_booking()` window 2hr→3hr** (`0046`) — real GymFlow policy. Silently reverted by `0064`; restored by `0115` (Stage 79).
-37. **Chat Questions + Help FAQ** (`/chat-questions`) — review queue for unanswered POD-chat questions. `0063`. Live.
+37. **Chat Questions + Help FAQ** (`/chat-questions`, `0063`). Live.
 38. **Cross-gym PAYG booking + Access-log fix** — PAYG members can book/waitlist anywhere; fixed Access log's home-gym-only filter.
 39. **Cross-gym booking for members** (`0064`) — `create_booking()`/`cancel_booking()` spend/refund a network top-up for subscribers. Live.
 40. **Network credit scoped to gym packs; chat hardened** (`0065`) — PT/Recovery excluded via `network_eligible`. Both LLM chats got injection resistance.
@@ -80,6 +80,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 78. **Pod Coach trial tags** (`/trials`) — derived pending/active/expired/converted, dashboard cards, daily Brevo attribute sync. #79.
 79. **Launch-readiness audit** (`0115`-`0116`) — 20-way booking races pass on a local DB; 3hr refund restored; signup email lookup no longer capped at 1000 users. #80.
 80. **Unlock step timings + 5-min waitlist cron** (`0117`) — each unlock stores per-step ms in `pod_access_events.timings_ms` (phone GPS, app checks, podHQ/PDK steps). #81.
+81. **Track any workout + calisthenics** (`0118`) — home/elsewhere sessions with own A/B/C, 50 new exercises (`dip_bars` equipment), trial onboarding walkthrough (podhq-client). #82.
 
 ## Database schema
 

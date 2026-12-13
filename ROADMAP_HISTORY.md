@@ -2555,3 +2555,14 @@ Follow-up to #80. Carl confirmed both Vercel projects are on **Pro** and podHQ's
 - **Waitlist sweep:** podhq-client's `/api/waitlist/expire` cron changed from 04:00 daily to `*/5 * * * *`, so an ignored 15-minute offer passes to the next person within ~20 minutes; it now skips offers for slots already past.
 
 **Verified:** `0117` and a jsonb row on the local DB; podHq tsc/eslint/vitest clean (48), podhq-client tsc/eslint/vitest clean (260). **Outstanding:** read real timings after the next few live unlocks (e.g. `select attempted_at, kisi_response, timings_ms from pod_access_events where timings_ms is not null order by attempted_at desc limit 20;`) and decide what to shorten; confirm the 5-minute cron shows up in Vercel's Cron Jobs tab.
+
+
+## 82. Track any workout + calisthenics + trial onboarding (podhq-client) — 2026-12-13
+
+Steps 1-2 of the trial/coach plan. Almost all code is in podhq-client (its ROADMAP.md has the detail); podHq side:
+
+- **`0118_track_any_workout.sql`** (applied live by Carl): `coach_profiles.home_equipment text[]`, `workout_sessions.location` (`pod`/`elsewhere`, default `pod`), `workout_templates.track` (`pod`/`home`) with the unique key now `(member_id, track, block_started_at, phase_index, letter)` (old constraint found by columns and dropped; re-runnable), `workout_sets.duration_actual_seconds` (timed holds), `workout_exercises.suggested_exercise_key` (ladder level-up/step-down suggestion).
+- **`dip_bars`** equipment type (`types.ts`, calendar room label "Dip bars / parallettes").
+- **`exercise-list.ts`:** 48 calisthenics + Dumbbell Floor Press + Dumbbell Bent-Over Row, so videos can be uploaded via `/exercise-videos`. Carl approved all safety tips 2026-12-13 (sheet: `C:\MyFitPod\exercise-reviews\calisthenics-safety-tips-review.md`). None has a filmed video yet.
+
+**Verified:** `0118` twice on the local DB; podHq tsc clean; member flows click-tested locally (see podhq-client). **Outstanding:** videos for the 50 new exercises; booked pod workout not clicked through post-change; Today's Mission doesn't count home sessions. Pod Assist member-count WIP still uncommitted, deliberately left out of this commit.
