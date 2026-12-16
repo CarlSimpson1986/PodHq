@@ -35,7 +35,7 @@ export function SellPanel({
   hasSavedCard: boolean;
   creditPacks: CatalogItem[];
   membershipTiers: CatalogItem[];
-  onCompSuccess: (result: { newBalance?: number; membership?: ActiveMembership }) => void;
+  onCompSuccess: (result: { balances?: Record<string, number>; membership?: ActiveMembership }) => void;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -121,7 +121,7 @@ export function SellPanel({
         setError(body.message ?? "Could not complete this.");
         return;
       }
-      onCompSuccess({ newBalance: body.newBalance, membership: body.membership });
+      onCompSuccess({ balances: body.balances, membership: body.membership });
       setOpen(false);
     } catch {
       setError("Something went wrong. Try again.");

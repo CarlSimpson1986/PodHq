@@ -52,6 +52,7 @@ export const grantCreditSchema = z
     gym: z.enum(GYM_NAMES).optional(),
     memberId: z.number().int().positive(),
     amount: z.number().int().min(1).max(20),
+    creditType: z.enum(["pod", "recovery"]).optional(),
   })
   .strict();
 

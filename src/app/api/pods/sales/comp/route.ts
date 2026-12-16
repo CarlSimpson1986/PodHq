@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ status: "error", message: "Could not complete this." }, { status: 500 });
     }
 
-    return NextResponse.json({ status: "ok", newBalance: result.newBalance, membership: result.membership });
+    return NextResponse.json({ status: "ok", newBalance: result.newBalance, balances: result.balances, membership: result.membership });
   } catch (err) {
     console.error("[api/pods/sales/comp POST]", { userId: user.id, error: err instanceof Error ? err.message : err });
     return NextResponse.json({ status: "error", message: "Something went wrong. Try again." }, { status: 500 });

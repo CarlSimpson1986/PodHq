@@ -71,19 +71,20 @@ Full detail in `ROADMAP_HISTORY.md`.
 69. **App lead nurture via Brevo** (`0106`) — consenting signups → gym Brevo list; purchase removes. #70.
 70. **Hove PDK unlock + booking-length access** (`0107`-`0108`) — Booking Access group + rule; cron drops members 5 min post-slot. #71.
 71. **Stable paging order** — paged Revenue/attendance loops `.order("id")`; blank `sold_to` skipped. #72.
-72. **Croydon added** — PDK, app-only, owner Sahir. Rooms `0110`; member app "opening soon" mode (pre-sales via own Stripe only). PDK live (Stage 75). #73.
+72. **Croydon added** — PDK, app-only, owner Sahir. Rooms `0110`; "opening soon" mode. #73.
 73. **Challenges Phase 1** (`/challenges`, `0109`) — official session challenges; members join in podhq-client's new `/community`. #74.
 74. **Founding price per item + combo packs + Croydon catalog** (`0111`) — Setup "Founding" column; staff comp/sell grant combo credits. #75.
 75. **Croydon PDK + GPS** (`0112`) — IDs via PDK API, 3 doors opened via app code path, 300 m geofence. #76.
 76. **Early access** (`0113`) — staff tick on member profile lets one member book at an opening-soon gym (Sahir, Croydon). Calendar "View profile" link. #77.
 77. **Hove per-room PDK groups** (`0114`) — rooms name their group (Gym Access / Recovery Access); default stays Booking Access. #78.
 78. **Pod Coach trial tags** (`/trials`) — derived pending/active/expired/converted, dashboard cards, daily Brevo attribute sync. #79.
-79. **Launch-readiness audit** (`0115`-`0116`) — 20-way booking races pass on a local DB; 3hr refund restored; signup email lookup no longer capped at 1000 users. #80.
+79. **Launch-readiness audit** (`0115`-`0116`) — 20-way booking races pass; 3hr refund restored; signup lookup uncapped. #80.
 80. **Unlock step timings + 5-min waitlist cron** (`0117`) — per-step ms in `pod_access_events.timings_ms`. #81.
 81. **Track any workout + calisthenics** (`0118`) — home/elsewhere sessions, 50 new exercises, trial onboarding (podhq-client). #82.
-82. **Exercise levels + choose harder** (`0119`) — beginners skip 36 risky-alone moves; can tick categories on their profile or pick a one-off harder workout. No auto-graduation. #83.
+82. **Exercise levels + choose harder** (`0119`) — beginners skip 36 risky-alone moves; opt in per category or one-off. #83.
 83. **Trial messages + 20% first-month offer** (podhq-client) — daily email/push through the 10-day trial; automatic offer for 7 days after. #84.
 84. **Croydon per-room PDK groups + Gym Door ID** (`0121`-`0122`) — Gym Access / Recovery Access; Gym Door had been recreated in PDK (new ID). Live-tested 2026-12-16. #85.
+85. **Grant recovery credits + 30-min calendar rows** (`0123`) — Grant credit picks Gym/Recovery; Calendar rows follow slot length; Croydon recovery 30 min. #86.
 
 ## Database schema
 

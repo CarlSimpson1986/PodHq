@@ -48,10 +48,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ status: "error", message: "Account has no email on record." }, { status: 400 });
     }
 
-    const result = await grantCreditToMember(gym, parsed.data.memberId, parsed.data.amount, {
-      userId: user.id,
-      email: user.email,
-    });
+    const creditType = parsed.data.creditType ?? "pod";
+    const result = await grantCreditToMember(
+      gym,
+      parsed.data.memberId,
+      parsed.data.amount,
+      { userId: user.id, email: user.email },
+      undefined,
+      creditType
+    );
 
     if (result.status === "not_found") {
       return NextResponse.json({ status: "error", message: "Member not found." }, { status: 404 });
@@ -61,7 +66,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ status: "error", message: "Could not grant credit." }, { status: 500 });
     }
 
-    return NextResponse.json({ status: "ok", newBalance: result.newBalance });
+    return NextResponse.json({ status: "ok", creditType, newBalance: result.newBalance });
   } catch (err) {
     console.error("[api/pods/credits/grant POST]", { userId: user.id, error: err instanceof Error ? err.message : err });
     return NextResponse.json({ status: "error", message: "Something went wrong. Try again." }, { status: 500 });

@@ -72,6 +72,8 @@ export interface MemberProfile {
   waiverSignedAt: string | null;
   createdAt: string;
   creditBalance: number;
+  // Recovery credits, or null when the member's gym has no recovery room.
+  recoveryBalance: number | null;
   foundingMember: boolean;
   earlyAccess: boolean;
 }
@@ -284,6 +286,22 @@ export async function getMemberProfile(memberId: number): Promise<MemberProfile 
   const { data: balance, error: balanceError } = await admin.rpc("get_credit_balance", { p_member_id: memberId });
   if (balanceError) throw balanceError;
 
+  const { count: recoveryRooms, error: roomsError } = await admin
+    .from("pod_resources")
+    .select("id", { count: "exact", head: true })
+    .eq("gym", data.gym)
+    .eq("credit_type", "recovery");
+  if (roomsError) throw roomsError;
+  let recoveryBalance: number | null = null;
+  if ((recoveryRooms ?? 0) > 0) {
+    const { data: rb, error: rbError } = await admin.rpc("get_credit_balance", {
+      p_member_id: memberId,
+      p_credit_type: "recovery",
+    });
+    if (rbError) throw rbError;
+    recoveryBalance = (rb as number) ?? 0;
+  }
+
   return {
     id: data.id,
     name: data.name,
@@ -300,6 +318,7 @@ export async function getMemberProfile(memberId: number): Promise<MemberProfile 
     foundingMember: data.founding_member,
     earlyAccess: data.early_access,
     creditBalance: (balance as number) ?? 0,
+    recoveryBalance,
   };
 }
 

@@ -59,6 +59,12 @@ function formatHour(h: number) {
   return `${String(h).padStart(2, "0")}:00`;
 }
 
+// Minutes since midnight -> "HH:MM". Grid rows are slots, not hours, so a
+// 30-minute room (Hove and Croydon recovery) gets its :30 rows.
+function formatMinute(m: number) {
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
 export function CalendarView({
   role,
   initialGym,
@@ -87,7 +93,9 @@ export function CalendarView({
   // Week/Day grid rows — only the resource's actual open hours, not the
   // full 0-23 constant (that one stays as-is for the settings dropdowns,
   // which need every hour selectable regardless of the current setting).
-  const visibleHours = resource ? HOURS.filter((h) => h >= resource.openHour && h < resource.closeHour) : HOURS;
+  const slotMinutes = resource?.slotDurationMinutes ?? 60;
+  const visibleSlots: number[] = [];
+  for (let m = (resource?.openHour ?? 0) * 60; m < (resource?.closeHour ?? 24) * 60; m += slotMinutes) visibleSlots.push(m);
   const [capacityDraft, setCapacityDraft] = useState(resource?.podCapacity ?? 1);
   const [openHourDraft, setOpenHourDraft] = useState(resource?.openHour ?? 0);
   const [closeHourDraft, setCloseHourDraft] = useState(resource?.closeHour ?? 24);
@@ -208,11 +216,11 @@ export function CalendarView({
     }
   }
 
-  function countAt(date: Date, hour: number): number {
+  function countAt(date: Date, minute: number): number {
     return bookings.filter((b) => {
       if (b.resourceId !== resourceId) return false;
       const bd = new Date(b.slotStart);
-      return isSameDay(bd, date) && bd.getHours() === hour;
+      return isSameDay(bd, date) && bd.getHours() * 60 + bd.getMinutes() === minute;
     }).length;
   }
 
@@ -220,12 +228,12 @@ export function CalendarView({
     return bookings.filter((b) => b.resourceId === resourceId && isSameDay(new Date(b.slotStart), date)).length;
   }
 
-  function waitlistCountAt(date: Date, hour: number): number {
+  function waitlistCountAt(date: Date, minute: number): number {
     return waitlist
       .filter((w) => {
         if (w.resourceId !== resourceId) return false;
         const wd = new Date(w.slotStart);
-        return isSameDay(wd, date) && wd.getHours() === hour;
+        return isSameDay(wd, date) && wd.getHours() * 60 + wd.getMinutes() === minute;
       })
       .reduce((sum, w) => sum + w.count, 0);
   }
@@ -430,20 +438,22 @@ export function CalendarView({
               </tr>
             </thead>
             <tbody>
-              {visibleHours.map((hour) => (
-                <tr key={hour}>
-                  <td className="border border-card-border bg-card p-1.5 text-right text-muted-foreground">{formatHour(hour)}</td>
+              {visibleSlots.map((minute) => (
+                <tr key={minute}>
+                  <td className="border border-card-border bg-card p-1.5 text-right text-muted-foreground">{formatMinute(minute)}</td>
                   {dayColumns.map((day) => {
-                    const count = countAt(day, hour);
+                    const count = countAt(day, minute);
                     const full = count >= capacity;
-                    const waiting = waitlistCountAt(day, hour);
+                    const waiting = waitlistCountAt(day, minute);
                     return (
-                      <td key={`${day.toISOString()}-${hour}`} className="border border-card-border p-0">
+                      <td key={`${day.toISOString()}-${minute}`} className="border border-card-border p-0">
                         <button
                           type="button"
                           disabled={!resourceId}
-                          onClick={() => setSelectedSlot(new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour))}
-                          className={`flex h-20 w-full flex-col items-center justify-center gap-0.5 transition-colors disabled:opacity-50 ${
+                          onClick={() =>
+                            setSelectedSlot(new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(minute / 60), minute % 60))
+                          }
+                          className={`flex ${slotMinutes < 60 ? "h-12" : "h-20"} w-full flex-col items-center justify-center gap-0.5 transition-colors disabled:opacity-50 ${
                             full
                               ? "bg-danger text-white hover:bg-danger/90"
                               : count > 0
@@ -587,7 +597,7 @@ function SlotPanel({
               {slot.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
             </h2>
             <p className="text-sm text-muted-foreground">
-              {formatHour(slot.getHours())} &middot; {resourceLabel || gym}
+              {formatMinute(slot.getHours() * 60 + slot.getMinutes())} &middot; {resourceLabel || gym}
             </p>
           </div>
           <button type="button" onClick={onClose} className="text-muted-foreground hover:text-foreground">

@@ -63,6 +63,8 @@ export function MemberProfileView({
   const [refundingId, setRefundingId] = useState<string | null>(null);
   const [rowError, setRowError] = useState<Record<string, string>>({});
   const [balance, setBalance] = useState(profile.creditBalance);
+  const [recoveryBalance, setRecoveryBalance] = useState(profile.recoveryBalance);
+  const [grantType, setGrantType] = useState<"pod" | "recovery">("pod");
   const [membership, setMembership] = useState(initialMembership);
   const [grantAmount, setGrantAmount] = useState(1);
   const [granting, setGranting] = useState(false);
@@ -89,16 +91,18 @@ export function MemberProfileView({
       const res = await fetch("/api/pods/credits/grant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gym: profile.gym, memberId: profile.id, amount: grantAmount }),
+        body: JSON.stringify({ gym: profile.gym, memberId: profile.id, amount: grantAmount, creditType: grantType }),
       });
       const body = await res.json();
       if (body.status !== "ok") {
         setGrantError(body.message ?? "Could not grant credit.");
         return;
       }
-      setBalance(body.newBalance);
+      if (body.creditType === "recovery") setRecoveryBalance(body.newBalance);
+      else setBalance(body.newBalance);
       setGrantOpen(false);
       setGrantAmount(1);
+      setGrantType("pod");
     } catch {
       setGrantError("Something went wrong. Try again.");
     } finally {
@@ -212,11 +216,30 @@ export function MemberProfileView({
           </div>
           <div className="flex items-center gap-3">
             <span className="text-sm text-muted-foreground">
-              {profile.gym} &middot; {balance} credit{balance === 1 ? "" : "s"}
+              {profile.gym} &middot; {balance} {recoveryBalance === null ? "" : "gym "}credit{balance === 1 ? "" : "s"}
+              {recoveryBalance !== null && (
+                <>
+                  {" "}
+                  &middot; {recoveryBalance} recovery credit{recoveryBalance === 1 ? "" : "s"}
+                </>
+              )}
             </span>
             {grantOpen ? (
               <div className="flex items-center gap-2">
+                {recoveryBalance !== null && (
+                  <select
+                    aria-label="Credit type"
+                    value={grantType}
+                    onChange={(e) => setGrantType(e.target.value === "recovery" ? "recovery" : "pod")}
+                    className="rounded-md border border-card-border bg-card px-2 py-1 text-xs text-foreground"
+                    disabled={granting}
+                  >
+                    <option value="pod">Gym</option>
+                    <option value="recovery">Recovery</option>
+                  </select>
+                )}
                 <input
+                  aria-label="Number of credits"
                   type="number"
                   min={1}
                   max={20}
@@ -325,8 +348,9 @@ export function MemberProfileView({
             hasSavedCard={!!savedPaymentMethod}
             creditPacks={creditPacks}
             membershipTiers={membershipTiers}
-            onCompSuccess={({ newBalance, membership: newMembership }) => {
-              if (newBalance !== undefined) setBalance(newBalance);
+            onCompSuccess={({ balances, membership: newMembership }) => {
+              if (balances?.pod !== undefined) setBalance(balances.pod);
+              if (balances?.recovery !== undefined) setRecoveryBalance(balances.recovery);
               if (newMembership) setMembership(newMembership);
             }}
           />

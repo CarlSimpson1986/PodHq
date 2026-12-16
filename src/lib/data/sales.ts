@@ -112,7 +112,7 @@ export async function getSavedPaymentMethod(memberId: number): Promise<SavedPaym
 }
 
 export type CompResult =
-  | { status: "ok"; newBalance?: number; membership?: ActiveMembership }
+  | { status: "ok"; newBalance?: number; balances?: Record<string, number>; membership?: ActiveMembership }
   | { status: "not_found" }
   | { status: "already_active" }
   | { status: "unknown_item" }
@@ -127,12 +127,16 @@ export async function compCreditPack(gym: GymName, memberId: number, packId: str
   if (result.status === "not_found") return { status: "not_found" };
   if (result.status === "error") return { status: "error", message: result.message };
 
+  // New balance per credit type, so the profile shows each in the right place.
+  const balances: Record<string, number> = { [pack.creditType]: result.newBalance };
+
   // Combo packs (0111, e.g. Croydon's Gym + Recovery): the second credit.
   if (pack.creditsSecondary && pack.creditTypeSecondary) {
     const secondary = await grantCreditToMember(gym, memberId, pack.creditsSecondary, actor, pack.itemId, pack.creditTypeSecondary);
     if (secondary.status === "error") return { status: "error", message: secondary.message };
+    if (secondary.status === "ok") balances[pack.creditTypeSecondary] = secondary.newBalance;
   }
-  return { status: "ok", newBalance: result.newBalance };
+  return { status: "ok", newBalance: result.newBalance, balances };
 }
 
 /**
