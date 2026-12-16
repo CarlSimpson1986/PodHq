@@ -84,7 +84,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 82. **Exercise levels + choose harder** (`0119`) — beginners skip 36 risky-alone moves; opt in per category or one-off. #83.
 83. **Trial messages + 20% first-month offer** (podhq-client) — daily email/push through the 10-day trial; automatic offer for 7 days after. #84.
 84. **Croydon per-room PDK groups + Gym Door ID** (`0121`-`0122`) — Gym Access / Recovery Access; Gym Door had been recreated in PDK (new ID). Live-tested 2026-12-16. #85.
-85. **Grant recovery credits + 30-min calendar rows** (`0123`) — Grant credit picks Gym/Recovery; Calendar rows follow slot length; Croydon recovery 30 min. #86.
+85. **Grant recovery credits + 30-min calendar rows** — Grant credit picks Gym/Recovery; Calendar rows follow slot length (Hove recovery). #86.
 
 ## Database schema
 
