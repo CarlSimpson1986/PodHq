@@ -16,6 +16,7 @@ export type AuthEventType =
   | "staff_credit_grant"
   | "staff_founding_member_set"
   | "staff_early_access_set"
+  | "staff_rewards_excluded_set"
   | "staff_member_deleted"
   | "staff_membership_comp"
   | "staff_checkout_session_created"
@@ -25,6 +26,7 @@ export type AuthEventType =
   | "setup_resend_key_updated"
   | "setup_stripe_connect_started"
   | "setup_stripe_standalone_key_updated"
+  | "setup_rewards_enabled_set"
   | "exercise_video_uploaded"
   | "exercise_video_deleted";
 

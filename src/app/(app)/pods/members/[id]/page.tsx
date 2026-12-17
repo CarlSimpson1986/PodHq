@@ -6,6 +6,8 @@ import { getTransactionsForMember } from "@/lib/data/refunds";
 import { getActiveMembershipForMember, getSavedPaymentMethod } from "@/lib/data/sales";
 import { getEnabledCatalogItems } from "@/lib/data/catalog";
 import { MemberProfileView } from "@/components/pods/member-profile-view";
+import { MemberPointsCard } from "@/components/pods/member-points-card";
+import { getMemberVisitCard } from "@/lib/data/rewards";
 
 export default async function MemberProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -55,7 +57,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
     );
   }
 
-  const [bookings, transactions, membership, savedPaymentMethod, creditPacks, membershipTiers, trialStatus] = await Promise.all([
+  const [bookings, transactions, membership, savedPaymentMethod, creditPacks, membershipTiers, trialStatus, visitCard] = await Promise.all([
     getBookingsForMember(memberId),
     getTransactionsForMember(memberId),
     getActiveMembershipForMember(memberId),
@@ -63,6 +65,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
     getEnabledCatalogItems(profile.gym, "credit_pack"),
     getEnabledCatalogItems(profile.gym, "membership"),
     getTrialStatusForMember(memberId),
+    getMemberVisitCard(profile.gym, memberId),
   ]);
 
   return (
@@ -77,6 +80,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
         membershipTiers={membershipTiers}
         trialStatus={trialStatus}
       />
+      {visitCard && <MemberPointsCard gym={profile.gym} memberId={memberId} card={visitCard} />}
     </div>
   );
 }
