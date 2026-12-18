@@ -5,6 +5,7 @@ import { logAuthEvent } from "@/lib/audit";
 import { checkLoginLockout } from "@/lib/auth/lockout";
 import { resolveNextAuthStep } from "@/lib/auth/next-step";
 import { getRequestIp } from "@/lib/request-ip";
+import { isTrustedDevice, TRUSTED_DEVICE_COOKIE } from "@/lib/auth/trusted-device";
 
 const GENERIC_ERROR = "Invalid email or password.";
 
@@ -51,8 +52,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ status: "error", message: GENERIC_ERROR }, { status: 401 });
   }
 
-  await logAuthEvent({ email, userId: data.user.id, eventType: "login_success", ipAddress: ip });
-
   const nextStep = await resolveNextAuthStep(supabase);
-  return NextResponse.json({ status: nextStep });
+  const skipCode =
+    nextStep === "mfa_required" &&
+    (await isTrustedDevice(supabase, data.user.id, request.cookies.get(TRUSTED_DEVICE_COOKIE)?.value));
+
+  await logAuthEvent({
+    email,
+    userId: data.user.id,
+    eventType: "login_success",
+    ipAddress: ip,
+    detail: skipCode ? "trusted_device" : undefined,
+  });
+
+  return NextResponse.json({ status: skipCode ? "ok" : nextStep });
 }

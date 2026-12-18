@@ -234,7 +234,7 @@ export function ChallengesView({
             <div>
               <p className={labelClass}>Which gym? &quot;All gyms&quot; makes it network-wide.</p>
               <div className="mt-1">
-                <GymSelect value={newGym} onChange={setNewGym} />
+                <GymSelect value={newGym} onChange={setNewGym} remember={false} />
               </div>
             </div>
           ) : (

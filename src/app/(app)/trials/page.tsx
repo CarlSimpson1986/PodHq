@@ -1,7 +1,8 @@
 import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
+import { getInitialGym } from "@/lib/auth/initial-gym";
+import { resolveGym } from "@/lib/auth/resolve-gym";
 import { getTrialMembers } from "@/lib/data/trials";
-import { GYM_NAMES, type GymName } from "@/lib/data/types";
 import { TrialsView } from "@/components/trials/trials-view";
 
 export default async function TrialsPage({ searchParams }: { searchParams: Promise<{ gym?: string }> }) {
@@ -27,10 +28,10 @@ export default async function TrialsPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  // Owners only ever see their own gym, whatever the URL says.
+  // Owners only ever see their own gym, whatever the URL says. With no gym
+  // in the URL, admin opens on the gym they last picked.
   const requested = (await searchParams).gym;
-  const gym: GymName | null =
-    scope.role === "owner" ? scope.gym : GYM_NAMES.includes(requested as GymName) ? (requested as GymName) : null;
+  const gym = resolveGym(scope, requested) ?? (await getInitialGym(scope));
 
   const members = await getTrialMembers(gym);
   const rows = members.map(({ id, name, gym: memberGym, status, trialStartedAt, trialExpiresAt }) => ({

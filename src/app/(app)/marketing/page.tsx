@@ -1,5 +1,6 @@
 import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
+import { getInitialGym } from "@/lib/auth/initial-gym";
 import { getMarketingSummary } from "@/lib/data/marketing";
 import { MarketingView } from "@/components/marketing/marketing-view";
 
@@ -28,8 +29,8 @@ export default async function MarketingPage() {
     );
   }
 
-  // Admin defaults to "All gyms" (no filter) on first load, same as Outgoings.
-  const gym = scope.role === "owner" ? scope.gym : null;
+  // Admin opens on the gym they last picked, or "All gyms" (no filter).
+  const gym = await getInitialGym(scope);
   const summary = await getMarketingSummary(gym);
 
   return (

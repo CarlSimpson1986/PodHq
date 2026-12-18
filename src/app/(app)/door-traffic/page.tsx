@@ -1,5 +1,6 @@
 import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
+import { getInitialGym } from "@/lib/auth/initial-gym";
 import { getDoorTraffic } from "@/lib/data/door-traffic";
 import { DoorTrafficView } from "@/components/door-traffic/door-traffic-view";
 
@@ -26,7 +27,7 @@ export default async function DoorTrafficPage() {
     );
   }
 
-  const gym = scope.role === "owner" ? scope.gym : null;
+  const gym = await getInitialGym(scope);
   const summary = await getDoorTraffic(gym, "last_30_days");
 
   return (

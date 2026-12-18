@@ -83,7 +83,7 @@ export function PodsView({
         <h1 className="text-xl font-semibold text-foreground">Access</h1>
         <div className="flex items-center gap-2">
           {role === "admin" ? (
-            <GymSelect value={gym} onChange={handleGymChange} className="w-56" />
+            <GymSelect value={gym} onChange={handleGymChange} allowAll={false} className="w-56" />
           ) : (
             <span className="text-sm text-muted-foreground">{gym}</span>
           )}

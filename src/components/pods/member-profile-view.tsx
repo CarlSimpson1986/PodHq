@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import { stepUpFetch } from "@/lib/step-up";
 import { useRouter } from "next/navigation";
 import type { MemberProfile, MemberBooking } from "@/lib/data/pods";
 import type { RefundableTransaction, RefundableTransactionType } from "@/lib/data/refunds";
@@ -160,7 +161,7 @@ export function MemberProfileView({
     setDeleting(true);
     setDeleteError("");
     try {
-      const res = await fetch(`/api/pods/members/${profile.id}/delete-account`, {
+      const res = await stepUpFetch(`/api/pods/members/${profile.id}/delete-account`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ gym: profile.gym, memberId: profile.id }),
@@ -184,7 +185,7 @@ export function MemberProfileView({
     setRefundingId(key);
     setRowError((prev) => ({ ...prev, [key]: "" }));
     try {
-      const res = await fetch("/api/pods/refund", {
+      const res = await stepUpFetch("/api/pods/refund", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: t.type, id: t.id }),

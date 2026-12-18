@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { stepUpFetch } from "@/lib/step-up";
 import { GYM_NAMES, type GymName } from "@/lib/data/types";
 
 const inputClass =
@@ -23,7 +24,7 @@ export function CreateOwnerForm({ onCreated }: { onCreated: () => void }) {
     setCopied(false);
     setSaving(true);
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await stepUpFetch("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, gym }),

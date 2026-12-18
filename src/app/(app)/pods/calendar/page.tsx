@@ -1,5 +1,6 @@
 import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
+import { getInitialGym } from "@/lib/auth/initial-gym";
 import { getPodResourcesForGym, getMembersForGym } from "@/lib/data/pods";
 import { CalendarView } from "@/components/pods/calendar-view";
 import type { GymName } from "@/lib/data/types";
@@ -31,7 +32,7 @@ export default async function CalendarPage() {
     );
   }
 
-  const gym = scope.role === "owner" ? scope.gym : DEFAULT_GYM;
+  const gym = (await getInitialGym(scope)) ?? DEFAULT_GYM;
 
   const [resources, members] = await Promise.all([getPodResourcesForGym(gym), getMembersForGym(gym)]);
 

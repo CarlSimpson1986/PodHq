@@ -66,7 +66,7 @@ export function AssistChat({ role, suggestedQuestions }: AssistChatProps) {
       {role === "admin" && (
         <div className="flex items-center gap-2 border-b border-card-border px-4 py-3">
           <span className="text-xs text-muted-foreground">Gym:</span>
-          <GymSelect value={gymFilter} onChange={setGymFilter} className="w-40" />
+          <GymSelect value={gymFilter} onChange={setGymFilter} remember={false} className="w-40" />
         </div>
       )}
 

@@ -1,5 +1,6 @@
 import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
+import { getInitialGym } from "@/lib/auth/initial-gym";
 import { getAccessEventsForGym } from "@/lib/data/pods";
 import { PodsView } from "@/components/pods/pods-view";
 import type { GymName } from "@/lib/data/types";
@@ -38,7 +39,7 @@ export default async function PodsPage() {
     );
   }
 
-  const gym = scope.role === "owner" ? scope.gym : DEFAULT_GYM;
+  const gym = (await getInitialGym(scope)) ?? DEFAULT_GYM;
   const date = todayDateParam();
 
   const accessEvents = await getAccessEventsForGym(gym, new Date(`${date}T00:00:00`));

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { stepUpFetch } from "@/lib/step-up";
 import type { GymName } from "@/lib/data/types";
 
 const buttonClass =
@@ -52,7 +53,7 @@ export function StripeConnectView({ gym }: { gym: GymName | null }) {
     setError(null);
     setStarting(true);
     try {
-      const res = await fetch("/api/setup/stripe-connect", {
+      const res = await stepUpFetch("/api/setup/stripe-connect", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ gym }),

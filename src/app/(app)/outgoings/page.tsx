@@ -1,5 +1,6 @@
 import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
+import { getInitialGym } from "@/lib/auth/initial-gym";
 import { getPnlSummary, getOutgoingsHistory, getOutgoingTransactions, getOutgoingsMonthlyHistory } from "@/lib/data/outgoings";
 import { getOtherIncomeHistory, getOtherIncomeMonthlyHistory } from "@/lib/data/other-income";
 import { getDefaultReportMonth } from "@/lib/data/dashboard";
@@ -30,10 +31,10 @@ export default async function OutgoingsPage() {
     );
   }
 
-  // Admin defaults to "All gyms" (no filter) on first load.
+  // Admin opens on the gym they last picked, or "All gyms" (no filter).
   const month = getDefaultReportMonth();
-  const summary = await getPnlSummary(scope, null, month);
-  const historyGym = scope.role === "owner" ? scope.gym : null;
+  const historyGym = await getInitialGym(scope);
+  const summary = await getPnlSummary(scope, historyGym, month);
   const [history, transactions, monthlyHistory, otherIncomeHistory, otherIncomeMonthlyHistory] = historyGym
     ? await Promise.all([
         getOutgoingsHistory(historyGym),
@@ -49,7 +50,7 @@ export default async function OutgoingsPage() {
       <OutgoingsView
         role={scope.role}
         initialMonth={month}
-        initialGym={scope.role === "owner" ? scope.gym : null}
+        initialGym={historyGym}
         initialSummary={summary}
         initialHistory={history}
         initialTransactions={transactions}

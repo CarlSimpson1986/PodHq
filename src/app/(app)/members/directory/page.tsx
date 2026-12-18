@@ -1,5 +1,6 @@
 import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
+import { getInitialGym } from "@/lib/auth/initial-gym";
 import { getCustomerDirectory } from "@/lib/data/members";
 import { CustomerDirectoryView } from "@/components/members/customer-directory-view";
 
@@ -28,7 +29,7 @@ export default async function CustomerDirectoryPage() {
     );
   }
 
-  const gym = scope.role === "owner" ? scope.gym : null;
+  const gym = await getInitialGym(scope);
   const customers = await getCustomerDirectory(gym);
 
   return (

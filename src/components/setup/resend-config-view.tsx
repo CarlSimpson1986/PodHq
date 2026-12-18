@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { stepUpFetch } from "@/lib/step-up";
 import type { GymName } from "@/lib/data/types";
 
 const buttonClass =
@@ -66,7 +67,7 @@ export function ResendConfigView({ gym }: { gym: GymName | null }) {
     setError(null);
     setSaving(true);
     try {
-      const res = await fetch("/api/setup/resend", {
+      const res = await stepUpFetch("/api/setup/resend", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ gym, apiKey: apiKey.trim(), fromAddress: fromAddress.trim(), fromName: fromName.trim() }),

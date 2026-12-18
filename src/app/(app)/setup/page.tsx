@@ -1,5 +1,6 @@
 import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
+import { getInitialGym } from "@/lib/auth/initial-gym";
 import { listCatalogItems } from "@/lib/data/catalog";
 import { listCardioEquipment } from "@/lib/data/cardio-equipment";
 import { SetupShell } from "@/components/setup/setup-shell";
@@ -10,7 +11,7 @@ import { SetupShell } from "@/components/setup/setup-shell";
 // Outgoings/Other Income/Marketing (owner enters, admin can view/edit any
 // gym they select). Setup shows in the nav for both roles; only the
 // gym-locking differs (owner: always their own gym; admin: picks one via
-// the same GymSelect used everywhere else, "All gyms" until they do).
+// the same GymSelect used everywhere else, which carries across pages).
 //
 // Brevo config is different: admin-only, no owner fallback at all. Unlike
 // pricing (a business decision each franchisee should make for their own
@@ -41,7 +42,7 @@ export default async function SetupPage() {
     );
   }
 
-  const gym = scope.role === "owner" ? scope.gym : null;
+  const gym = await getInitialGym(scope);
   const [items, cardioEquipment] = gym ? await Promise.all([listCatalogItems(gym), listCardioEquipment(gym)]) : [[], []];
 
   return (

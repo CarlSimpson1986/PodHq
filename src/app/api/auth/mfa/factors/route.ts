@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSessionClient } from "@/lib/supabase/server";
+import { getGymScope } from "@/lib/auth/gym-scope";
 
 export async function GET() {
   const supabase = await createSessionClient();
@@ -16,8 +17,11 @@ export async function GET() {
     return NextResponse.json({ status: "error", message: "Could not load MFA factors." }, { status: 400 });
   }
 
+  const scope = await getGymScope(user.id).catch(() => null);
+
   return NextResponse.json({
     status: "ok",
+    canTrustDevice: scope?.role === "admin",
     factors: data.totp.map((f) => ({ id: f.id, friendlyName: f.friendly_name })),
   });
 }

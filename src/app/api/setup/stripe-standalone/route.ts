@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createSessionClient } from "@/lib/supabase/server";
+import { requireMfaCode } from "@/lib/auth/require-mfa-code";
 import { getGymScope } from "@/lib/auth/gym-scope";
 import { getStripeStandaloneConfigSummary, upsertStripeStandaloneConfig } from "@/lib/data/stripe-connect-config";
 import { upsertStripeStandaloneConfigSchema } from "@/lib/validation/stripe-connect";
@@ -81,6 +82,9 @@ export async function POST(request: NextRequest) {
     if (scope.role !== "admin") {
       return NextResponse.json({ status: "error", message: "Admins only." }, { status: 403 });
     }
+
+    const codeNeeded = await requireMfaCode(supabase);
+    if (codeNeeded) return codeNeeded;
 
     const body = await request.json().catch(() => null);
     const parsed = upsertStripeStandaloneConfigSchema.safeParse(body);

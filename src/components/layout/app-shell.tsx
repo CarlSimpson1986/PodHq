@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { StepUpDialog } from "@/components/auth/step-up-dialog";
 import { Logo } from "@/components/layout/logo";
 import { AssistWidget } from "@/components/assist/assist-widget";
 
@@ -267,6 +268,7 @@ export function AppShell({ children, role }: { children: ReactNode; role?: "admi
       </nav>
 
       {role && <AssistWidget role={role} />}
+      <StepUpDialog />
     </div>
   );
 }

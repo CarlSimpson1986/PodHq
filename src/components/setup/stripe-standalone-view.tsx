@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { stepUpFetch } from "@/lib/step-up";
 import type { GymName } from "@/lib/data/types";
 
 const buttonClass =
@@ -70,7 +71,7 @@ export function StripeStandaloneConfigView({ gym }: { gym: GymName | null }) {
     setError(null);
     setSaving(true);
     try {
-      const res = await fetch("/api/setup/stripe-standalone", {
+      const res = await stepUpFetch("/api/setup/stripe-standalone", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

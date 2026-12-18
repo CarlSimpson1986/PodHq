@@ -1,5 +1,6 @@
 import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
+import { getInitialGym } from "@/lib/auth/initial-gym";
 import { listChatQuestions } from "@/lib/data/help-chat-questions";
 import { listFaqItems } from "@/lib/data/help-faq";
 import { ChatQuestionsShell } from "@/components/chat-questions/chat-questions-shell";
@@ -33,7 +34,7 @@ export default async function ChatQuestionsPage() {
     );
   }
 
-  const gym = scope.role === "owner" ? scope.gym : null;
+  const gym = await getInitialGym(scope);
   const [questions, faqItems] = await Promise.all([
     listChatQuestions(gym, false),
     scope.role === "admin" ? listFaqItems() : Promise.resolve([]),

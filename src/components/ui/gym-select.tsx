@@ -2,14 +2,19 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { GYM_NAMES, type GymName } from "@/lib/data/types";
+import { rememberSelectedGym } from "@/lib/selected-gym";
 
-const OPTIONS: (GymName | null)[] = [null, ...GYM_NAMES];
+const ALL_OPTIONS: (GymName | null)[] = [null, ...GYM_NAMES];
 
 interface GymSelectProps {
   value: GymName | null;
   onChange: (gym: GymName | null) => void;
   disabled?: boolean;
   className?: string;
+  /** Carry the choice to every other page. Off for pickers that aren't a page filter. */
+  remember?: boolean;
+  /** Offer "All gyms". Off for pages that only work one gym at a time. */
+  allowAll?: boolean;
 }
 
 // Custom listbox replacing the native <select> for the gym filter: a native
@@ -18,9 +23,11 @@ interface GymSelectProps {
 // or option { background } is set to), which doesn't match the rest of the
 // app's dark/gold treatment. This gives full control — gold highlight, black
 // panel — while keeping listbox/option ARIA semantics and keyboard nav.
-export function GymSelect({ value, onChange, disabled, className = "" }: GymSelectProps) {
+export function GymSelect({ value, onChange, disabled, className = "", remember = true, allowAll = true }: GymSelectProps) {
+  const options = allowAll ? ALL_OPTIONS : GYM_NAMES;
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const selectedIndex = options.findIndex((opt) => opt === value);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,7 +44,8 @@ export function GymSelect({ value, onChange, disabled, className = "" }: GymSele
   }
 
   function commit(index: number) {
-    onChange(OPTIONS[index]);
+    if (remember) rememberSelectedGym(options[index]);
+    onChange(options[index]);
     setOpen(false);
   }
 
@@ -45,14 +53,14 @@ export function GymSelect({ value, onChange, disabled, className = "" }: GymSele
     if (disabled) return;
     if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      openAt(Math.max(0, OPTIONS.indexOf(value)));
+      openAt(Math.max(0, selectedIndex));
     }
   }
 
   function onListKeyDown(e: KeyboardEvent) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActiveIndex((i) => Math.min(OPTIONS.length - 1, i + 1));
+      setActiveIndex((i) => Math.min(options.length - 1, i + 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActiveIndex((i) => Math.max(0, i - 1));
@@ -70,7 +78,7 @@ export function GymSelect({ value, onChange, disabled, className = "" }: GymSele
       <button
         type="button"
         disabled={disabled}
-        onClick={() => (open ? setOpen(false) : openAt(Math.max(0, OPTIONS.indexOf(value))))}
+        onClick={() => (open ? setOpen(false) : openAt(Math.max(0, selectedIndex)))}
         onKeyDown={onButtonKeyDown}
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -96,7 +104,7 @@ export function GymSelect({ value, onChange, disabled, className = "" }: GymSele
           className="absolute right-0 z-20 mt-1 max-h-72 w-48 overflow-y-auto rounded-md border border-card-border bg-card py-1 text-sm shadow-[0_16px_40px_-12px_rgba(0,0,0,0.9)] focus:outline-none"
           ref={(el) => el?.focus()}
         >
-          {OPTIONS.map((opt, i) => {
+          {options.map((opt, i) => {
             const selected = opt === value;
             const active = i === activeIndex;
             return (

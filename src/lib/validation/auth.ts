@@ -27,4 +27,5 @@ export const setPasswordSchema = z.object({
 export const mfaVerifySchema = z.object({
   factorId: z.string().min(1),
   code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code"),
+  trustDevice: z.boolean().optional(),
 }).strict();

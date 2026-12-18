@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { stepUpFetch } from "@/lib/step-up";
 import { formatDate } from "@/lib/format";
 import type { AdminUserRow } from "@/lib/data/admin";
 
@@ -34,7 +35,7 @@ export function UserList({
     setError(null);
     setBusyId(userId);
     try {
-      const res = await fetch(`/api/admin/users/${userId}`, {
+      const res = await stepUpFetch(`/api/admin/users/${userId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ banned }),
@@ -59,7 +60,7 @@ export function UserList({
     setCopied(false);
     setBusyId(userId);
     try {
-      const res = await fetch(`/api/admin/users/${userId}/reset-password`, { method: "POST" });
+      const res = await stepUpFetch(`/api/admin/users/${userId}/reset-password`, { method: "POST" });
       const body = await res.json();
       if (body.status !== "ok") {
         setError(body.message ?? "Could not reset this account's password.");
@@ -77,7 +78,7 @@ export function UserList({
     setError(null);
     setBusyId(userId);
     try {
-      const res = await fetch(`/api/admin/users/${userId}/unlock`, { method: "POST" });
+      const res = await stepUpFetch(`/api/admin/users/${userId}/unlock`, { method: "POST" });
       const body = await res.json();
       if (body.status !== "ok") {
         setError(body.message ?? "Could not clear lockout.");
@@ -96,7 +97,7 @@ export function UserList({
     setError(null);
     setBusyId(deleteTarget.userId);
     try {
-      const res = await fetch(`/api/admin/users/${deleteTarget.userId}`, { method: "DELETE" });
+      const res = await stepUpFetch(`/api/admin/users/${deleteTarget.userId}`, { method: "DELETE" });
       const body = await res.json();
       if (body.status !== "ok") {
         setError(body.message ?? "Could not delete this account.");

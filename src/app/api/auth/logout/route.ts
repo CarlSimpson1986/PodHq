@@ -8,7 +8,9 @@ export async function POST() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  await supabase.auth.signOut();
+  // This device only. The default scope is global, which also signed the
+  // same account out of podhq-client and every other browser.
+  await supabase.auth.signOut({ scope: "local" });
 
   if (user?.email) {
     await logAuthEvent({ email: user.email, userId: user.id, eventType: "logout" });

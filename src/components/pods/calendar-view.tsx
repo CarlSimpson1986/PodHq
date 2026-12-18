@@ -278,7 +278,7 @@ export function CalendarView({
             <option value="month">Month</option>
           </select>
           {role === "admin" ? (
-            <GymSelect value={gym} onChange={handleGymChange} className="w-56" />
+            <GymSelect value={gym} onChange={handleGymChange} allowAll={false} className="w-56" />
           ) : (
             <span className="text-sm text-muted-foreground">{gym}</span>
           )}

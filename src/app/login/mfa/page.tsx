@@ -35,6 +35,8 @@ function MfaChallengeInner() {
 
   const [factorId, setFactorId] = useState<string | null>(null);
   const [code, setCode] = useState("");
+  const [canTrust, setCanTrust] = useState(false);
+  const [trustDevice, setTrustDevice] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -42,6 +44,7 @@ function MfaChallengeInner() {
     fetch("/api/auth/mfa/factors")
       .then((res) => res.json())
       .then((body) => {
+        setCanTrust(body.canTrustDevice === true);
         if (body.factors?.[0]) setFactorId(body.factors[0].id);
         else setError("No authenticator found. Contact your admin.");
       })
@@ -57,7 +60,7 @@ function MfaChallengeInner() {
       const res = await fetch("/api/auth/mfa/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ factorId, code }),
+        body: JSON.stringify({ factorId, code, trustDevice }),
       });
       const body = await res.json();
       if (body.status === "ok") {
@@ -88,6 +91,17 @@ function MfaChallengeInner() {
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
         />
+        {canTrust && (
+          <label className="flex items-start gap-2 text-sm text-muted-foreground">
+            <input
+              type="checkbox"
+              className="mt-0.5 accent-accent"
+              checked={trustDevice}
+              onChange={(e) => setTrustDevice(e.target.checked)}
+            />
+            <span>Trust this device for 30 days. Only tick this on your own device.</span>
+          </label>
+        )}
         {error && <p className="text-sm text-danger">{error}</p>}
         <button type="submit" disabled={loading || !factorId || code.length !== 6} className={buttonClass}>
           {loading ? "Verifying..." : "Verify"}

@@ -1,5 +1,6 @@
 import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
+import { getInitialGym } from "@/lib/auth/initial-gym";
 import { getRevenueSummaryForRange } from "@/lib/data/revenue";
 import { getStripeStandaloneConfigSummary } from "@/lib/data/stripe-connect-config";
 import { RevenueSummaryView } from "@/components/revenue/revenue-summary-view";
@@ -29,7 +30,7 @@ export default async function RevenuePage() {
     );
   }
 
-  const gym = scope.role === "owner" ? scope.gym : null;
+  const gym = await getInitialGym(scope);
   const summary = await getRevenueSummaryForRange(gym, "last_month");
   const isStandalone = gym ? (await getStripeStandaloneConfigSummary(gym)).hasKey : false;
 

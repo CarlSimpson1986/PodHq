@@ -86,6 +86,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 84. **Croydon per-room PDK groups + Gym Door ID** (`0121`-`0122`) — Gym Access / Recovery Access; Gym Door had been recreated in PDK (new ID). Live-tested 2026-12-16. #85.
 85. **Grant recovery credits + 30-min calendar rows** — Grant credit picks Gym/Recovery; Calendar rows follow slot length (Hove recovery). #86.
 86. **Rewards visit card** (`0120`/`0124`): 10 visits = 1 free credit. #87.
+87. **Gym choice carries across pages + trusted devices** (`0125`): cookie via `getInitialGym`; admin skips MFA 30 days, `requireMfaCode` guards keys/refunds/accounts. #88.
 
 ## Database schema
 
