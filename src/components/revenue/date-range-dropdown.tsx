@@ -29,6 +29,8 @@ interface DateRangeDropdownProps {
   month: string;
   range: MonthRange;
   lastCompletedMonth: string;
+  /** This gym's sales arrive live, so the "last_month" preset shows the current month. */
+  isLive: boolean;
   disabled?: boolean;
   onPreset: (preset: DateRangePreset) => void;
   onSelectYear: (year: number) => void;
@@ -40,6 +42,7 @@ export function DateRangeDropdown({
   month,
   range,
   lastCompletedMonth,
+  isLive,
   disabled,
   onPreset,
   onSelectYear,
@@ -119,7 +122,7 @@ export function DateRangeDropdown({
                     preset === p.value ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-card-border"
                   }`}
                 >
-                  {p.label}
+                  {isLive && p.value === "last_month" ? "This month" : p.label}
                 </button>
               </li>
             ))}

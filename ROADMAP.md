@@ -87,6 +87,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 85. **Grant recovery credits + 30-min calendar rows** — Grant credit picks Gym/Recovery; Calendar rows follow slot length (Hove recovery). #86.
 86. **Rewards visit card** (`0120`/`0124`): 10 visits = 1 free credit. #87.
 87. **Gym choice carries across pages + trusted devices** (`0125`): cookie via `getInitialGym`; admin skips MFA 30 days, `requireMfaCode` guards keys/refunds/accounts. #88.
+88. **Croydon sales live** — `APP_ONLY_GYMS` (both repos): Connect sales recorded by webhook. #89.
 
 ## Database schema
 

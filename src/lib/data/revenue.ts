@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { GYM_NAMES, type GymName } from "./types";
+import { APP_ONLY_GYMS, GYM_NAMES, type GymName } from "./types";
 import { getDefaultReportMonth, getRevenueTrend, shiftMonth } from "./dashboard";
 import { sumOtherIncomeForRange } from "./other-income";
 import { getStripeStandaloneConfigSummary } from "./stripe-connect-config";
@@ -35,7 +35,7 @@ export interface RevenueRangeSummary {
   averageRevenuePerTransaction: number | null;
   topProducts: TopProduct[];
   topCustomers: TopCustomer[];
-  /** Fixed 12 months ending at the last completed month — independent of the selected preset/range. */
+  /** Fixed 12 months ending at the last completed month (this month for a live gym) — independent of the selected preset/range. */
   trend: TrendPoint[];
 }
 
@@ -57,15 +57,24 @@ function currentCalendarMonth(): string {
 }
 
 /**
+ * Whether a gym's sales reach Revenue as they happen (its own Stripe key,
+ * or an app-only gym on Connect), so its current month is real rather than
+ * waiting for GymFlow's monthly upload.
+ */
+export async function hasLiveRevenue(gym: GymName): Promise<boolean> {
+  return APP_ONLY_GYMS.includes(gym) || (await getStripeStandaloneConfigSummary(gym)).hasKey;
+}
+
+/**
  * All presets anchor on the last completed month (see getDefaultReportMonth)
  * by default, never literal "today" — the GymFlow-fed pipeline never has
  * current-month data, so e.g. "QTD" means "quarter containing the last
  * completed month, through that month", not "calendar quarter to date" in
  * the usual sense. `ceilingMonth` overrides this anchor — used by
- * getRevenueSummaryForRange for a gym on the standalone Stripe path
- * (0084_gym_stripe_standalone.sql), where current-month data is genuinely
- * real (written live by the webhook, not backfilled monthly), so clamping
- * it away would hide real revenue rather than avoid a false gap.
+ * getRevenueSummaryForRange for a gym with live revenue (see
+ * hasLiveRevenue), where current-month data is genuinely real (written
+ * live by the webhook, not backfilled monthly), so clamping it away would
+ * hide real revenue rather than avoid a false gap.
  */
 export function resolveDateRange(
   preset: DateRangePreset,
@@ -78,7 +87,7 @@ export function resolveDateRange(
 
   switch (preset) {
     case "last_month":
-      return { range: { start: refMonth, end: refMonth }, label: "Last month" };
+      return { range: { start: refMonth, end: refMonth }, label: ceilingMonth ? "This month" : "Last month" };
     case "qtd":
       return { range: { start: quarterStartMonth(refMonth), end: refMonth }, label: "Quarter to date" };
     case "last_quarter": {
@@ -303,11 +312,11 @@ export async function getRevenueSummaryForRange(
   year?: number,
   month?: string
 ): Promise<RevenueRangeSummary> {
-  // Only unclamped for a single named gym on the standalone Stripe path —
+  // Only unclamped for a single named gym with live revenue —
   // not the "all gyms" admin view (gym === null), where blending one
   // gym's real current-month data against every other gym's genuine zero
   // would misrepresent the combined total, not just fill a gap.
-  const ceilingMonth = gym && (await getStripeStandaloneConfigSummary(gym)).hasKey ? currentCalendarMonth() : undefined;
+  const ceilingMonth = gym && (await hasLiveRevenue(gym)) ? currentCalendarMonth() : undefined;
   const { range, label } = resolveDateRange(preset, year, month, ceilingMonth);
 
   const sameRangeLastYear: MonthRange = {
@@ -325,7 +334,7 @@ export async function getRevenueSummaryForRange(
       ? { start: shiftMonth(range.start, -monthCount(range)), end: shiftMonth(range.end, -monthCount(range)) }
       : null;
 
-  const refMonth = getDefaultReportMonth();
+  const refMonth = ceilingMonth ?? getDefaultReportMonth();
 
   // categoryBreakdown covers the same range as `total`, so total is derived
   // from it rather than fetched a second time.

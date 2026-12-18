@@ -1,8 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
-import { getRevenueSummaryForRange } from "@/lib/data/revenue";
-import { getStripeStandaloneConfigSummary } from "@/lib/data/stripe-connect-config";
+import { getRevenueSummaryForRange, hasLiveRevenue } from "@/lib/data/revenue";
 import { revenueSummaryQuerySchema } from "@/lib/validation/revenue";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -48,11 +47,11 @@ export async function GET(request: NextRequest) {
 
     const summary = await getRevenueSummaryForRange(gym, parsed.data.preset, parsed.data.year, parsed.data.month);
     // Lets the client's month-picker offer the current month too, for a
-    // gym on the standalone Stripe path — see resolveDateRange's
-    // ceilingMonth. "All gyms" (gym === null) always reports false, same
-    // reasoning as the server-side clamp itself.
-    const isStandalone = gym ? (await getStripeStandaloneConfigSummary(gym)).hasKey : false;
-    return NextResponse.json({ status: "ok", role: scope.role, gym, summary, isStandalone });
+    // gym whose sales arrive live — see resolveDateRange's ceilingMonth.
+    // "All gyms" (gym === null) always reports false, same reasoning as
+    // the server-side clamp itself.
+    const isLive = gym ? await hasLiveRevenue(gym) : false;
+    return NextResponse.json({ status: "ok", role: scope.role, gym, summary, isLive });
   } catch (err) {
     // A transient failure (token-refresh race, DB blip) — distinct from
     // "no gym assigned", which is a real, permanent account state. Client

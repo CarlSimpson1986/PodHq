@@ -14,6 +14,11 @@ export const GYM_NAMES = [
 
 export type GymName = (typeof GYM_NAMES)[number];
 
+// Gyms with no GymFlow feed: podhq-client's Stripe webhook writes their
+// sales to Revenue as they happen. Must match APP_ONLY_GYMS in
+// podhq-client's src/lib/gym.ts.
+export const APP_ONLY_GYMS: readonly GymName[] = ["Croydon"];
+
 export const OUTGOING_CATEGORIES = [
   "Rent/Lease",
   "Staff Wages",

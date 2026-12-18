@@ -25,10 +25,10 @@ const currentYear = new Date().getUTCFullYear();
 // picker's upper bound defaults to last calendar month, not this one. The
 // server clamps independently too (resolveDateRange's "month" case) — this
 // is only a UX nicety so the picker doesn't even offer an out-of-range
-// month. Widened to the actual current month for a gym on the standalone
-// Stripe path (0084_gym_stripe_standalone.sql) — see isStandalone below —
-// since that gym's current-month data is genuinely real, written live by
-// the webhook, not backfilled monthly.
+// month. Widened to the actual current month for a gym whose sales arrive
+// live (isLive below, hasLiveRevenue server-side), since that gym's
+// current-month data is genuinely real, written by the Stripe webhook,
+// not backfilled monthly.
 const now = new Date();
 const lastCompletedMonthDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
 const LAST_COMPLETED_MONTH = `${lastCompletedMonthDate.getUTCFullYear()}-${String(
@@ -41,7 +41,7 @@ interface RevenueSummaryViewProps {
   initialPreset: DateRangePreset;
   initialGym: GymName | null;
   initialSummary: RevenueRangeSummary;
-  initialIsStandalone: boolean;
+  initialIsLive: boolean;
 }
 
 export function RevenueSummaryView({
@@ -49,15 +49,15 @@ export function RevenueSummaryView({
   initialPreset,
   initialGym,
   initialSummary,
-  initialIsStandalone,
+  initialIsLive,
 }: RevenueSummaryViewProps) {
   const [preset, setPreset] = useState(initialPreset);
   const [year, setYear] = useState(currentYear);
   const [month, setMonth] = useState(LAST_COMPLETED_MONTH);
   const [gym, setGym] = useState<GymName | null>(initialGym);
   const [summary, setSummary] = useState<RevenueRangeSummary | null>(initialSummary);
-  const [isStandalone, setIsStandalone] = useState(initialIsStandalone);
-  const monthCeiling = isStandalone ? CURRENT_MONTH : LAST_COMPLETED_MONTH;
+  const [isLive, setIsLive] = useState(initialIsLive);
+  const monthCeiling = isLive ? CURRENT_MONTH : LAST_COMPLETED_MONTH;
   // Tracked separately from `summary` — the dropdown trigger needs a range
   // to display even when a fetch errors and summary is cleared to null
   // (see below), otherwise the one control that lets a user recover from
@@ -87,7 +87,7 @@ export function RevenueSummaryView({
         }
         setSummary(body.summary);
         setRange(body.summary.range);
-        setIsStandalone(Boolean(body.isStandalone));
+        setIsLive(Boolean(body.isLive));
       } catch {
         setSummary(null);
         setError("Something went wrong. Try again.");
@@ -131,6 +131,7 @@ export function RevenueSummaryView({
           month={month}
           range={range}
           lastCompletedMonth={monthCeiling}
+          isLive={isLive}
           disabled={isPending}
           onPreset={handlePresetChange}
           onSelectYear={handleSelectYear}
