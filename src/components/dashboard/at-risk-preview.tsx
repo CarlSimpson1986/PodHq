@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatDate, formatDaysAgo, customerProfileHref } from "@/lib/format";
+import { formatDate, formatDaysAgo, memberHref } from "@/lib/format";
 import type { AtRiskMember } from "@/lib/data/members";
 
 interface AtRiskPreviewProps {
@@ -36,7 +36,7 @@ export function AtRiskPreview({ members, totalAtRisk }: AtRiskPreviewProps) {
             {members.map((m) => (
               <tr key={m.userMemberId} className="border-b border-card-border last:border-0">
                 <td className="py-2 pr-3">
-                  <Link href={customerProfileHref(m.gym, m.name)} className="text-accent hover:underline">
+                  <Link href={memberHref(m)} className="text-accent hover:underline">
                     {m.name}
                   </Link>
                 </td>

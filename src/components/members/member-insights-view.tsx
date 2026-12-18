@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { formatGBP, formatNumber, formatMonthLabel, formatDate, formatDaysAgo, customerProfileHref } from "@/lib/format";
+import { formatGBP, formatNumber, formatMonthLabel, formatDate, formatDaysAgo, memberHref } from "@/lib/format";
+import { latestMembersMonth } from "@/lib/app-visits";
 import type { GymName } from "@/lib/data/types";
 import type { MemberInsightsSummary } from "@/lib/data/members";
 import { LtvHistogramChart } from "./ltv-histogram-chart";
@@ -15,12 +16,6 @@ function shiftMonth(month: string, deltaMonths: number): string {
   const [year, mon] = month.split("-").map(Number);
   const shifted = new Date(Date.UTC(year, mon - 1 + deltaMonths, 1));
   return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, "0")}`;
-}
-
-function latestAvailableMonth(): string {
-  const now = new Date();
-  const thisMonth = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
-  return shiftMonth(thisMonth, -1);
 }
 
 const buttonBase =
@@ -40,7 +35,7 @@ export function MemberInsightsView({ role, initialMonth, initialGym, initialSumm
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const latestMonth = latestAvailableMonth();
+  const latestMonth = latestMembersMonth(gym);
 
   function refetch(nextMonth: string, nextGym: GymName | null) {
     setError(null);
@@ -70,8 +65,12 @@ export function MemberInsightsView({ role, initialMonth, initialGym, initialSumm
   }
 
   function handleGymChange(next: GymName | null) {
+    // On the newest month, move to the new gym's newest (an app-only gym is
+    // a month ahead of the rest); otherwise keep the month being looked at.
+    const nextMonth = month >= latestMonth ? latestMembersMonth(next) : month;
     setGym(next);
-    refetch(month, next);
+    setMonth(nextMonth);
+    refetch(nextMonth, next);
   }
 
   return (
@@ -113,10 +112,22 @@ export function MemberInsightsView({ role, initialMonth, initialGym, initialSumm
 
       {summary && (
         <>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div
+            className={`mt-4 grid grid-cols-1 gap-4 ${summary.payingMemberCount !== null ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
+          >
+            {summary.payingMemberCount !== null && (
+              <div className="card-glass p-5">
+                <p className="text-sm text-muted-foreground">Members</p>
+                <p className="mt-2 text-2xl font-semibold text-foreground">{formatNumber(summary.payingMemberCount)}</p>
+                <p className="mt-1 text-xs text-muted-foreground">Everyone who has bought a pack or membership</p>
+              </div>
+            )}
             <div className="card-glass p-5">
               <p className="text-sm text-muted-foreground">Active members</p>
               <p className="mt-2 text-2xl font-semibold text-foreground">{formatNumber(summary.activeMemberCount)}</p>
+              {summary.payingMemberCount !== null && (
+                <p className="mt-1 text-xs text-muted-foreground">Members who unlocked a door this month</p>
+              )}
               {summary.noAttendanceDataForGym && (
                 <p className="mt-1 text-xs text-warning">No attendance data for this gym this month</p>
               )}
@@ -168,7 +179,7 @@ export function MemberInsightsView({ role, initialMonth, initialGym, initialSumm
                     {summary.atRiskMembers.map((m) => (
                       <tr key={m.userMemberId} className="border-b border-card-border last:border-0">
                         <td className="py-2 pr-3">
-                          <Link href={customerProfileHref(m.gym, m.name)} className="text-accent hover:underline">
+                          <Link href={memberHref(m)} className="text-accent hover:underline">
                             {m.name}
                           </Link>
                         </td>
@@ -212,7 +223,7 @@ export function MemberInsightsView({ role, initialMonth, initialGym, initialSumm
                       <tr key={m.userMemberId} className="border-b border-card-border last:border-0">
                         <td className="py-2 pr-3 tabular-nums text-muted-foreground">{i + 1}</td>
                         <td className="py-2 pr-3">
-                          <Link href={customerProfileHref(m.gym, m.name)} className="text-accent hover:underline">
+                          <Link href={memberHref(m)} className="text-accent hover:underline">
                             {m.name}
                           </Link>
                         </td>

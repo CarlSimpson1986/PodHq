@@ -19,6 +19,11 @@ export type GymName = (typeof GYM_NAMES)[number];
 // podhq-client's src/lib/gym.ts.
 export const APP_ONLY_GYMS: readonly GymName[] = ["Croydon"];
 
+// `credits.reason` values that mean real money was spent, i.e. a lead has
+// become a member. See CONVERTED_REASONS in marketing.ts for what's left
+// out and why.
+export const PURCHASE_REASONS = ["purchase", "membership"] as const;
+
 export const OUTGOING_CATEGORIES = [
   "Rent/Lease",
   "Staff Wages",

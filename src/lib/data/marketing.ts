@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { GymName, LeadStatus } from "./types";
+import { PURCHASE_REASONS, type GymName, type LeadStatus } from "./types";
 import { fetchAllRevenueForLtv, computeLtv } from "./members";
 import type { WeeklyAdSpendDraft, LeadDraft } from "@/lib/marketing/parse";
 
@@ -34,7 +34,7 @@ export interface RecentLead {
 // they spend someone else's gifted code — the purchaser's own ledger
 // already gets counted via "purchase", so counting the redeemer too would
 // double up on one real sale).
-const CONVERTED_REASONS = ["purchase", "membership"] as const;
+const CONVERTED_REASONS = PURCHASE_REASONS;
 
 export interface MarketingSummary {
   gym: GymName | null;

@@ -1,3 +1,5 @@
+import { APP_ONLY_GYMS, type GymName } from "@/lib/data/types";
+
 const gbpFormatter = new Intl.NumberFormat("en-GB", {
   style: "currency",
   currency: "GBP",
@@ -39,6 +41,13 @@ export function formatDaysAgo(days: number): string {
 
 export function customerProfileHref(gym: string, name: string): string {
   return `/members/customer/${encodeURIComponent(gym)}/${encodeURIComponent(name)}`;
+}
+
+/** Where a name in the Members lists links to. App-only gyms use the app's own member id, so go to that member's profile. */
+export function memberHref(member: { gym: GymName; name: string; userMemberId: string }): string {
+  return APP_ONLY_GYMS.includes(member.gym)
+    ? `/pods/members/${member.userMemberId}`
+    : customerProfileHref(member.gym, member.name);
 }
 
 export function formatMonthLabel(month: string): string {

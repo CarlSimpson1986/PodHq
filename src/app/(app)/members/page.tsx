@@ -2,7 +2,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
 import { getInitialGym } from "@/lib/auth/initial-gym";
 import { getMemberInsightsSummary } from "@/lib/data/members";
-import { getDefaultReportMonth } from "@/lib/data/dashboard";
+import { latestMembersMonth } from "@/lib/app-visits";
 import { MemberInsightsView } from "@/components/members/member-insights-view";
 
 export default async function MembersPage() {
@@ -31,7 +31,7 @@ export default async function MembersPage() {
   }
 
   const gym = await getInitialGym(scope);
-  const month = getDefaultReportMonth();
+  const month = latestMembersMonth(gym);
   const summary = await getMemberInsightsSummary(gym, month);
 
   return (

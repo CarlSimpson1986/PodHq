@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { GYM_NAMES, type GymName } from "./types";
+import { APP_ONLY_GYMS, GYM_NAMES, type GymName } from "./types";
+import { getAppAttendance } from "./app-attendance";
 import type { GymScope } from "@/lib/auth/gym-scope";
 
 export interface GymRevenue {
@@ -128,9 +129,9 @@ async function countActiveMembers(gym: GymName | null, month: string): Promise<n
     .gt("attendance", 0);
   const query = gym ? base.eq("gym", gym) : base;
 
-  const { count, error } = await query;
+  const [{ count, error }, appRows] = await Promise.all([query, getAppAttendance(gym, month, month)]);
   if (error) throw error;
-  return count ?? 0;
+  return (count ?? 0) + appRows.length;
 }
 
 export async function getRevenueByGym(month: string): Promise<GymRevenue[]> {
@@ -219,7 +220,8 @@ async function getGymsWithNoAttendanceData(month: string): Promise<GymName[]> {
     from += PAGE_SIZE;
   }
 
-  return GYM_NAMES.filter((gym) => !gymsWithData.has(gym));
+  // App-only gyms count visits from the door log instead, so never "missing".
+  return GYM_NAMES.filter((gym) => !gymsWithData.has(gym) && !APP_ONLY_GYMS.includes(gym));
 }
 
 /** Last `months` totals ending at (and including) `endingMonth`, oldest first — for sparklines/trend charts. */

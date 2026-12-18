@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
 import { getMemberInsightsSummary } from "@/lib/data/members";
-import { getDefaultReportMonth } from "@/lib/data/dashboard";
+import { latestMembersMonth } from "@/lib/app-visits";
 import { memberInsightsQuerySchema } from "@/lib/validation/members";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -46,8 +46,8 @@ export async function GET(request: NextRequest) {
 
     // The pipeline never backfills the current calendar month — clamp any
     // requested month to the last completed one rather than return an
-    // always-empty "current month".
-    const defaultMonth = getDefaultReportMonth();
+    // always-empty "current month". App-only gyms are live, so they can.
+    const defaultMonth = latestMembersMonth(gym);
     const requestedMonth = parsed.data.month ?? defaultMonth;
     const month = requestedMonth > defaultMonth ? defaultMonth : requestedMonth;
 

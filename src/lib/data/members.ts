@@ -1,7 +1,8 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { GYM_NAMES, type GymName } from "./types";
+import { APP_ONLY_GYMS, GYM_NAMES, type GymName } from "./types";
 import { getDefaultReportMonth, shiftMonth } from "./dashboard";
+import { countPayingMembers, getAppAttendance } from "./app-attendance";
 
 const PAGE_SIZE = 1000;
 
@@ -42,6 +43,8 @@ export interface LtvHistogramBucket {
 
 export interface MemberInsightsSummary {
   month: string;
+  /** App-only gym in view: everyone who has ever bought a pack or membership. Null otherwise. */
+  payingMemberCount: number | null;
   activeMemberCount: number;
   avgAttendancePerActiveMember: number | null;
   /** Hasn't visited in 90+ days but has visited within the last 12 months —
@@ -115,6 +118,7 @@ async function fetchActiveAttendanceRows(
     from += PAGE_SIZE;
   }
 
+  rows.push(...(await getAppAttendance(gym, month, month)));
   return rows;
 }
 
@@ -123,6 +127,10 @@ async function getAttendanceCompleteness(
   month: string
 ): Promise<{ gymsWithNoAttendanceData: GymName[] | null; noAttendanceDataForGym: boolean }> {
   const admin = createAdminClient();
+
+  // App-only gyms are never in the attendance table: zero visits there is a
+  // real zero from the door log, not missing data.
+  if (gym && APP_ONLY_GYMS.includes(gym)) return { gymsWithNoAttendanceData: null, noAttendanceDataForGym: false };
 
   if (gym) {
     const { count, error } = await admin
@@ -153,7 +161,7 @@ async function getAttendanceCompleteness(
   }
 
   return {
-    gymsWithNoAttendanceData: GYM_NAMES.filter((g) => !gymsWithData.has(g)),
+    gymsWithNoAttendanceData: GYM_NAMES.filter((g) => !gymsWithData.has(g) && !APP_ONLY_GYMS.includes(g)),
     noAttendanceDataForGym: false,
   };
 }
@@ -330,6 +338,8 @@ export async function getAtRiskMembers(gym: GymName | null, month: string): Prom
     from += PAGE_SIZE;
   }
 
+  rows.push(...(await getAppAttendance(gym, earliestMonth, month)));
+
   const latestVisitByMember = new Map<string, { gym: GymName; name: string; lastAttended: string }>();
   for (const row of rows) {
     if (!row.last_attended) continue;
@@ -346,9 +356,10 @@ export async function getAtRiskMembers(gym: GymName | null, month: string): Prom
 
   // Reference point is the report month's last day, not literal "today" —
   // same convention as the rest of this app, given the pipeline always
-  // lags a month behind.
+  // lags a month behind. Never later than now, though: an app-only gym can
+  // be viewed mid-month, and days that haven't happened yet aren't absence.
   const [refYear, refMon] = month.split("-").map(Number);
-  const referenceMs = Date.UTC(refYear, refMon, 0); // day 0 of next month = last day of this one
+  const referenceMs = Math.min(Date.UTC(refYear, refMon, 0), Date.now()); // day 0 of next month = last day of this one
   const dayMs = 24 * 60 * 60 * 1000;
 
   const atRisk: AtRiskMember[] = [];
@@ -407,11 +418,12 @@ export async function getMemberHighlights(gym: GymName, month: string): Promise<
  * /api/members/summary.
  */
 export async function getMemberInsightsSummary(gym: GymName | null, month: string): Promise<MemberInsightsSummary> {
-  const [attendanceRows, completeness, revenueRows, atRiskMembers] = await Promise.all([
+  const [attendanceRows, completeness, revenueRows, atRiskMembers, payingMemberCount] = await Promise.all([
     fetchActiveAttendanceRows(gym, month),
     getAttendanceCompleteness(gym, month),
     fetchAllRevenueForLtv(gym),
     getAtRiskMembers(gym, month),
+    countPayingMembers(gym),
   ]);
 
   const activeMemberCount = attendanceRows.length;
@@ -449,6 +461,7 @@ export async function getMemberInsightsSummary(gym: GymName | null, month: strin
 
   return {
     month,
+    payingMemberCount,
     activeMemberCount,
     avgAttendancePerActiveMember: activeMemberCount > 0 ? totalAttendance / activeMemberCount : null,
     atRiskMembers,
