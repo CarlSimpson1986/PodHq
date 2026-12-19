@@ -31,7 +31,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 15. **Pods backend** (`/pods`) — manual booking, per-gym capacity/hours. RPC verified; UI click-tested live 2026-08-22 (see Stage 19).
 16. **Other income** — `gym_other_income`, feeds P&L + Revenue combined card, kept out of GymFlow Revenue.
 17. **Staff refunds** — Stripe refund API, ledger corrected via `charge.refunded` webhook. Verified live 2026-08-14.
-18. **`/pods`→"Access"** — live Kisi door-unlock log, 15s polling on today only.
+18. **`/pods`→"App unlocks"** — live app door-unlock log, 15s polling.
 19. **Member profiles + Calendar** — `/pods/members/[id]`, `/pods/calendar`. Verified live 2026-08-22.
 20. **Light theme** — content area dark→light w/ WCAG fixes; sidebar reverted to black same day.
 21. **Staff sell/comp + card-on-file + catalog** (`/setup`) — embedded Checkout, `catalog_items`.
@@ -65,7 +65,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 63. **Decline-detection** (`0094`, podhq-client) — e1RM+RPE trend flags a declining lift. Live.
 64. **PDK auto-link on first unlock** (`src/lib/pdk.ts`) — holder matched by email or created, added to Booking Access. Live.
 65. **Staff "Delete member"** (`0096`-`0097`, `0104`) — cascade + auth user delete, gym-scoped, audited. PDK holder not removed.
-66. **Door Traffic** (`0102`-`0103`) — Kisi + PDK entries cached monthly in `door_entries`, charts per gym.
+66. **Attendance** (`/door-traffic`; `0102`-`0103`) — Kisi + PDK entries cached monthly in `door_entries`, charts per gym.
 67. **Exercise video bulk replace** (`/exercise-videos`) — multi-file upload matched by filename. 2026-10-03.
 68. **PDK live at Hove + two-door unlock** (`0105`) — main/gym/recovery doors; "Open main door" + "Open <room> door". History #69.
 69. **App lead nurture via Brevo** (`0106`) — consenting signups → gym Brevo list; purchase removes. #70.

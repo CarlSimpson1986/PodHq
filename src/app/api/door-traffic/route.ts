@@ -45,6 +45,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ status: "ok", gym, summary });
   } catch (err) {
     console.error("[api/door-traffic]", { userId: user.id, error: err instanceof Error ? err.message : err });
-    return NextResponse.json({ status: "error", message: "Could not load door traffic." }, { status: 500 });
+    return NextResponse.json({ status: "error", message: "Could not load attendance." }, { status: 500 });
   }
 }

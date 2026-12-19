@@ -80,7 +80,7 @@ export function PodsView({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold text-foreground">Access</h1>
+        <h1 className="text-xl font-semibold text-foreground">App unlocks</h1>
         <div className="flex items-center gap-2">
           {role === "admin" ? (
             <GymSelect value={gym} onChange={handleGymChange} allowAll={false} className="w-56" />
@@ -100,7 +100,7 @@ export function PodsView({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-foreground">
-              Access log{date === todayDateParam() && <span className="ml-2 text-xs font-normal text-success">● Live</span>}
+              Unlock log{date === todayDateParam() && <span className="ml-2 text-xs font-normal text-success">● Live</span>}
             </h2>
             <p className="text-xs text-muted-foreground">Who unlocked the pod door, and when, for {date}.</p>
           </div>

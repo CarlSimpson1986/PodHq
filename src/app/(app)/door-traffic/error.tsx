@@ -10,7 +10,7 @@ export default function DoorTrafficError({ error, reset }: { error: Error & { di
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
       <p className="text-sm font-semibold tracking-wide text-accent">PodHQ</p>
-      <h1 className="text-lg font-semibold text-foreground">Couldn&apos;t load door traffic</h1>
+      <h1 className="text-lg font-semibold text-foreground">Couldn&apos;t load attendance</h1>
       <p className="text-sm text-muted-foreground">Something went wrong fetching your data. Try again.</p>
       <button
         type="button"

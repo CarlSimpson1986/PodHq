@@ -60,7 +60,7 @@ export function DoorTrafficView({ role, initialGym, initialSummary }: DoorTraffi
         const body = await res.json();
         if (body.status !== "ok") {
           setSummary(null);
-          setError(body.message ?? "Could not load door traffic.");
+          setError(body.message ?? "Could not load attendance.");
           return;
         }
         setSummary(body.summary);
@@ -73,9 +73,10 @@ export function DoorTrafficView({ role, initialGym, initialSummary }: DoorTraffi
 
   return (
     <div>
-      <h1 className="text-xl font-semibold text-foreground">Door traffic — {gym ?? "All gyms"}</h1>
+      <h1 className="text-xl font-semibold text-foreground">Attendance — {gym ?? "All gyms"}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Entries at the door from Kisi and PDK, updated on the 1st of each month. Exit-button releases aren&apos;t counted.
+        Everyone who came in through the door, from Kisi and PDK records, updated on the 1st of each month. Figures can
+        differ from the Members page, which uses GymFlow&apos;s attendance for most gyms.
       </p>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
