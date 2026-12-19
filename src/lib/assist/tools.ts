@@ -12,6 +12,7 @@ import {
   getCustomerProfile,
 } from "@/lib/data/members";
 import { getMarketingSummary, getRecentLeads } from "@/lib/data/marketing";
+import { getGymDoorSystems, getMemberCounts } from "@/lib/data/gym-door-systems";
 import { MARKETING_PLAYBOOK } from "./marketing-playbook";
 
 const MONTH_REGEX = /^\d{4}-\d{2}$/;
@@ -54,7 +55,7 @@ function requireSingleGym(ctx: AssistContext, toolName: string): GymName {
 export interface AssistTool {
   name: string;
   description: string;
-  /** Anthropic tool `input_schema` — hand-written JSON Schema, kept in sync with each tool's zod schema by hand (no zod-to-json-schema dependency for 9 small, stable shapes). */
+  /** Anthropic tool `input_schema` — hand-written JSON Schema, kept in sync with each tool's zod schema by hand (no zod-to-json-schema dependency for a dozen small, stable shapes). */
   inputSchema: Record<string, unknown>;
   execute: (rawInput: unknown, ctx: AssistContext) => Promise<unknown>;
 }
@@ -208,7 +209,30 @@ const marketingPlaybookTool = defineTool({
   execute: async () => MARKETING_PLAYBOOK,
 });
 
+const gymDoorSystemsTool = defineTool({
+  name: "get_gym_door_systems",
+  description:
+    "Which door access system each gym in view uses: kisi, pdk, both, or not_connected (no known system, which does NOT mean Kisi). doorDataConnected false means podHQ has no door entry data for that gym, even though its system is known.",
+  inputSchema: { type: "object", properties: {} },
+  zodSchema: noArgsSchema,
+  execute: async (_input, ctx) => getGymDoorSystems(ctx.effectiveGym),
+});
+
+const memberCountsByGymTool = defineTool({
+  name: "get_member_counts_by_gym",
+  description:
+    "The answer to \"how many members\": paying members per gym for a month (membership members that month, plus PAYG customers who bought a credit pack that month or the month before), each gym's door system, computed totals, and computed totals by door system. Use the computed totals rather than adding figures yourself. Defaults to the last completed month.",
+  inputSchema: {
+    type: "object",
+    properties: { month: { type: "string", description: "yyyy-MM, defaults to the last completed month" } },
+  },
+  zodSchema: monthArgSchema,
+  execute: async (input, ctx) => getMemberCounts(ctx.effectiveGym, input.month ?? getDefaultReportMonth()),
+});
+
 export const ASSIST_TOOLS: AssistTool[] = [
+  gymDoorSystemsTool,
+  memberCountsByGymTool,
   dashboardSummaryTool,
   revenueSummaryTool,
   pnlSummaryTool,

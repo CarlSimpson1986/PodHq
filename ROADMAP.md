@@ -83,12 +83,13 @@ Full detail in `ROADMAP_HISTORY.md`.
 81. **Track any workout + calisthenics** (`0118`) — home/elsewhere sessions, 50 new exercises, trial onboarding (podhq-client). #82.
 82. **Exercise levels + choose harder** (`0119`) — beginners skip 36 risky-alone moves; opt in per category or one-off. #83.
 83. **Trial messages + 20% first-month offer** (podhq-client) — daily email/push through the 10-day trial; automatic offer for 7 days after. #84.
-84. **Croydon per-room PDK groups + Gym Door ID** (`0121`-`0122`) — Gym Access / Recovery Access; Gym Door had been recreated in PDK (new ID). Live-tested 2026-12-16. #85.
-85. **Grant recovery credits + 30-min calendar rows** — Grant credit picks Gym/Recovery; Calendar rows follow slot length (Hove recovery). #86.
+84. **Croydon per-room PDK groups + Gym Door ID** (`0121`-`0122`) — Gym Access / Recovery Access; Gym Door has a new PDK ID. Live-tested. #85.
+85. **Grant recovery credits + 30-min calendar rows** — Gym/Recovery picker; rows follow slot length. #86.
 86. **Rewards visit card** (`0120`/`0124`): 10 visits = 1 free credit. #87.
 87. **Gym choice carries across pages + trusted devices** (`0125`): cookie via `getInitialGym`; admin skips MFA 30 days, `requireMfaCode` guards keys/refunds/accounts. #88.
 88. **Croydon sales live** — `APP_ONLY_GYMS` (both repos): Connect sales recorded by webhook. #89.
 89. **Members for Croydon** — app purchases + door visits, live. #90.
+90. **Pod Assist member counts** — paying members per gym + door system; Hackney/Crewe = Kisi, separate org. #91.
 
 ## Database schema
 

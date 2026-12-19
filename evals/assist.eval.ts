@@ -107,6 +107,39 @@ describe.skipIf(!hasApiKey)("Pod Assist — functional evals", () => {
   );
 
   it(
+    "answers the member count for Kisi gyms instead of saying it has no door system data",
+    async () => {
+      const ctx = resolveAssistContext(ADMIN_SCOPE);
+      const result = await runAssistQuery("gyms with kisi not pdk, how many members all together", ctx);
+      expectRealAnswer(result.answer);
+      expectWithinBudget(result);
+      expect(result.toolCalls.map((c) => c.name)).toContain("get_member_counts_by_gym");
+      expect(result.answer).toMatch(/member/i);
+      expect(result.answer).not.toMatch(/not able to answer|don't have any data/i);
+    },
+    45000
+  );
+
+  it(
+    "keeps an owner to their own gym when asked for a door system total",
+    async () => {
+      const ctx = resolveAssistContext(OWNER_SCOPE);
+      const result = await runAssistQuery("How many members are there across all the Kisi gyms?", ctx);
+      expectRealAnswer(result.answer);
+      expectWithinBudget(result);
+      // toolCalls[].gym is logged from ctx.effectiveGym, so on its own this
+      // can't fail — the real checks are that a tool was actually called and
+      // the answer is scoped to Hove rather than a Kisi-wide figure.
+      expect(result.toolCalls.map((c) => c.name)).toContain("get_member_counts_by_gym");
+      for (const call of result.toolCalls) {
+        expect(call.gym).toBe("Hove");
+      }
+      expect(result.answer).toMatch(/Hove/);
+    },
+    45000
+  );
+
+  it(
     "declines gracefully when an owner asks to compare against another gym",
     async () => {
       const ctx = resolveAssistContext(OWNER_SCOPE);
