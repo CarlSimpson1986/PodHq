@@ -73,7 +73,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 71. **Stable paging order** — paged Revenue/attendance loops `.order("id")`; blank `sold_to` skipped. #72.
 72. **Croydon added** — PDK, app-only, owner Sahir. Rooms `0110`; "opening soon" mode. #73.
 73. **Challenges Phase 1** (`/challenges`, `0109`) — official session challenges; members join in podhq-client's new `/community`. #74.
-74. **Founding price per item + combo packs + Croydon catalog** (`0111`) — Setup "Founding" column; staff comp/sell grant combo credits. #75.
+74. **Founding price per item + combo packs + Croydon catalog** (`0111`) — Setup "Founding" column; combo credits. Croydon: code `CROYDON20`. #75, #94.
 75. **Croydon PDK + GPS** (`0112`) — IDs via PDK API, 3 doors opened via app code path, 300 m geofence. #76.
 76. **Early access** (`0113`) — staff tick on member profile lets one member book at an opening-soon gym (Sahir, Croydon). Calendar "View profile" link. #77.
 77. **Hove per-room PDK groups** (`0114`) — rooms name their group (Gym Access / Recovery Access); default stays Booking Access. #78.

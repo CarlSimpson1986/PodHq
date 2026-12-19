@@ -245,7 +245,7 @@ function CatalogSection({
           </p>
           <p className="text-xs text-muted-foreground">
             Founding Member price: what members you&apos;ve marked as Founding Members pay. Leave blank for the standard rule
-            (20% off credit packs, no discount on memberships).
+            (20% off credit packs, no discount on memberships), or enter the full price for no founding discount.
           </p>
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             <input
@@ -401,7 +401,11 @@ function CatalogSection({
                             </td>
                             <td className="py-2 tabular-nums text-foreground">{formatGBP(item.priceGBP)}</td>
                             <td className="py-2 tabular-nums text-muted-foreground">
-                              {item.foundingPriceGBP === null ? "—" : formatGBP(item.foundingPriceGBP)}
+                              {item.foundingPriceGBP === null
+                                ? "—"
+                                : item.foundingPriceGBP >= item.priceGBP
+                                  ? "None"
+                                  : formatGBP(item.foundingPriceGBP)}
                             </td>
                             <td className="py-2 text-muted-foreground">{item.oneTimePerMember ? "Yes" : "—"}</td>
                             <td className="py-2">

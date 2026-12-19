@@ -2641,3 +2641,9 @@ Carl wanted members told when a new app version is out. Admin gets a "Tell membe
 ## 93. Door Traffic renamed Attendance, Access renamed App unlocks — 2026-12-19
 
 Carl found the two names unclear. Wording only; the routes stay `/door-traffic` and `/pods`. Attendance carries a line saying its figures can differ from the Members page (GymFlow's `attendance` for most gyms). **Next, agreed in principle, not started:** feed Members from `door_entries` for Kisi/PDK gyms. Needs person matching, staff and cleaners left out, and Carl's sign-off on which member details it reads before any code.
+
+## 94. Croydon's founding offer is a code, CROYDON20 — 2026-12-19
+
+Carl: no founding prices at Croydon, a discount code instead. `0127_croydon20_code.sql` sets every Croydon `founding_price_gbp` to the full price (null would mean 20% off packs for flagged founding members) and creates `CROYDON20`: 20% off, unlimited uses until disabled in Setup, on the 11 items that had a founding discount (not PT or intro offers). On memberships it lowers every monthly payment. Four recovery prices move by £1-£5 against the old founding prices. Setup's Founding column reads "None" when it equals the price. **Watch:** raising a Croydon price in Setup leaves the old founding price behind as a discount for flagged members, so raise both.
+
+**Verified:** `0127` run twice on a throwaway Postgres over the real `0111`/`0044`, including replacing an existing CROYDON20 and leaving Hove alone; tsc/eslint/vitest/build clean. **Outstanding:** Carl applies `0127`; a checkout with the code.
