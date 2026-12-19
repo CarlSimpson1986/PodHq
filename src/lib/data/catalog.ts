@@ -36,6 +36,9 @@ export interface CatalogItem {
   // Founding Member price. Null = legacy rule in podhq-client: 20% off
   // credit packs, nothing off memberships. See 0111.
   foundingPriceGBP: number | null;
+  // Credit packs only: the member app shows and sells it just to members
+  // marked as PTs. Staff can still sell it to anyone. See 0128.
+  trainerOnly: boolean;
 }
 
 function mapRow(row: {
@@ -54,6 +57,7 @@ function mapRow(row: {
   one_time_per_member: boolean;
   network_eligible: boolean;
   founding_price_gbp: number | null;
+  trainer_only: boolean;
 }): CatalogItem {
   return {
     id: row.id,
@@ -71,6 +75,7 @@ function mapRow(row: {
     oneTimePerMember: row.one_time_per_member,
     networkEligible: row.network_eligible,
     foundingPriceGBP: row.founding_price_gbp === null ? null : Number(row.founding_price_gbp),
+    trainerOnly: row.trainer_only,
   };
 }
 
@@ -125,6 +130,7 @@ export async function createCatalogItem(input: {
   priceGBP: number;
   foundingPriceGBP?: number | null;
   oneTimePerMember?: boolean;
+  trainerOnly?: boolean;
 }): Promise<CreateCatalogItemResult> {
   const admin = createAdminClient();
   const baseSlug = slugify(input.name);
@@ -156,6 +162,7 @@ export async function createCatalogItem(input: {
       price_gbp: input.priceGBP,
       founding_price_gbp: input.foundingPriceGBP ?? null,
       one_time_per_member: input.oneTimePerMember ?? false,
+      trainer_only: input.trainerOnly ?? false,
     })
     .select("*")
     .single();
@@ -170,7 +177,16 @@ export type UpdateCatalogItemResult = { status: "ok" } | { status: "not_found" }
 export async function updateCatalogItem(
   gym: GymName,
   id: number,
-  input: { name: string; label: string; credits: number; priceGBP: number; foundingPriceGBP: number | null; oneTimePerMember: boolean }
+  input: {
+    name: string;
+    label: string;
+    credits: number;
+    priceGBP: number;
+    foundingPriceGBP: number | null;
+    oneTimePerMember: boolean;
+    /** Left as it is when omitted. */
+    trainerOnly?: boolean;
+  }
 ): Promise<UpdateCatalogItemResult> {
   const admin = createAdminClient();
   const { data, error } = await admin
@@ -182,6 +198,7 @@ export async function updateCatalogItem(
       price_gbp: input.priceGBP,
       founding_price_gbp: input.foundingPriceGBP,
       one_time_per_member: input.oneTimePerMember,
+      ...(input.trainerOnly === undefined ? {} : { trainer_only: input.trainerOnly }),
       updated_at: new Date().toISOString(),
     })
     .eq("id", id)

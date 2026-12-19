@@ -72,6 +72,14 @@ export const setEarlyAccessSchema = z
   })
   .strict();
 
+export const setTrainerSchema = z
+  .object({
+    gym: z.enum(GYM_NAMES).optional(),
+    memberId: z.number().int().positive(),
+    isTrainer: z.boolean(),
+  })
+  .strict();
+
 export const deleteMemberSchema = z
   .object({
     gym: z.enum(GYM_NAMES).optional(),

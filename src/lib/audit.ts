@@ -17,6 +17,7 @@ export type AuthEventType =
   | "staff_credit_grant"
   | "staff_founding_member_set"
   | "staff_early_access_set"
+  | "staff_trainer_set"
   | "staff_rewards_excluded_set"
   | "staff_member_deleted"
   | "staff_membership_comp"

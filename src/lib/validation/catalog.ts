@@ -14,6 +14,7 @@ export const createCatalogItemSchema = z
     priceGBP: z.number().positive().max(10000),
     foundingPriceGBP: z.number().min(0).max(10000).nullable().optional(),
     oneTimePerMember: z.boolean().optional(),
+    trainerOnly: z.boolean().optional(),
   })
   .strict()
   .refine((d) => d.foundingPriceGBP == null || d.foundingPriceGBP <= d.priceGBP, {
@@ -30,6 +31,7 @@ export const updateCatalogItemSchema = z
     priceGBP: z.number().positive().max(10000),
     foundingPriceGBP: z.number().min(0).max(10000).nullable(),
     oneTimePerMember: z.boolean(),
+    trainerOnly: z.boolean().optional(),
   })
   .strict()
   .refine((d) => d.foundingPriceGBP === null || d.foundingPriceGBP <= d.priceGBP, {

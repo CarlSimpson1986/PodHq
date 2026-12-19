@@ -76,6 +76,7 @@ export interface MemberProfile {
   recoveryBalance: number | null;
   foundingMember: boolean;
   earlyAccess: boolean;
+  isTrainer: boolean;
 }
 
 export interface MemberBooking {
@@ -275,7 +276,7 @@ export async function getMemberProfile(memberId: number): Promise<MemberProfile 
   const { data, error } = await admin
     .from("members")
     .select(
-      "id, name, gym, mobile_number, gender, address_line1, address_line2, address_city, address_postcode, waiver_signed_name, waiver_signed_at, created_at, founding_member, early_access"
+      "id, name, gym, mobile_number, gender, address_line1, address_line2, address_city, address_postcode, waiver_signed_name, waiver_signed_at, created_at, founding_member, early_access, is_trainer"
     )
     .eq("id", memberId)
     .maybeSingle();
@@ -317,6 +318,7 @@ export async function getMemberProfile(memberId: number): Promise<MemberProfile 
     createdAt: data.created_at,
     foundingMember: data.founding_member,
     earlyAccess: data.early_access,
+    isTrainer: data.is_trainer,
     creditBalance: (balance as number) ?? 0,
     recoveryBalance,
   };
@@ -642,6 +644,36 @@ export async function setEarlyAccess(gym: GymName, memberId: number, earlyAccess
     userId: actor.userId,
     eventType: "staff_early_access_set",
     detail: JSON.stringify({ gym, memberId, earlyAccess }),
+  });
+
+  return { status: "ok" };
+}
+
+export type SetTrainerResult = { status: "ok" } | { status: "not_found" } | { status: "error"; message: string };
+
+/**
+ * Marks a member as a personal trainer, so podhq-client shows and sells
+ * them PT packs (catalog_items.trainer_only). Staff-granted only, once
+ * their insurance has been checked; see 0128_trainer_only_packs.sql.
+ */
+export async function setTrainer(gym: GymName, memberId: number, isTrainer: boolean, actor: StaffActor): Promise<SetTrainerResult> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("members")
+    .update({ is_trainer: isTrainer })
+    .eq("id", memberId)
+    .eq("gym", gym)
+    .select("id")
+    .maybeSingle();
+
+  if (error) return { status: "error", message: error.message };
+  if (!data) return { status: "not_found" };
+
+  await logAuthEvent({
+    email: actor.email,
+    userId: actor.userId,
+    eventType: "staff_trainer_set",
+    detail: JSON.stringify({ gym, memberId, isTrainer }),
   });
 
   return { status: "ok" };

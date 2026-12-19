@@ -95,6 +95,7 @@ export async function POST(request: NextRequest) {
       priceGBP: parsed.data.priceGBP,
       foundingPriceGBP: parsed.data.foundingPriceGBP,
       oneTimePerMember: parsed.data.oneTimePerMember,
+      trainerOnly: parsed.data.trainerOnly,
     });
     if (result.status === "error") {
       console.error("[api/setup/catalog POST]", { userId: user.id, error: result.message });

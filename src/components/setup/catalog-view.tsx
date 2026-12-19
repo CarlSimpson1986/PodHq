@@ -34,9 +34,10 @@ interface FormState {
   // Blank = no founding price set (legacy rule: 20% off packs, none on memberships).
   foundingPriceGBP: string;
   oneTimePerMember: boolean;
+  trainerOnly: boolean;
 }
 
-const emptyForm: FormState = { name: "", label: "", credits: "", priceGBP: "", foundingPriceGBP: "", oneTimePerMember: false };
+const emptyForm: FormState = { name: "", label: "", credits: "", priceGBP: "", foundingPriceGBP: "", oneTimePerMember: false, trainerOnly: false };
 
 interface ParsedForm {
   name: string;
@@ -45,6 +46,7 @@ interface ParsedForm {
   priceGBP: number;
   foundingPriceGBP: number | null;
   oneTimePerMember: boolean;
+  trainerOnly: boolean;
 }
 
 // Not a closed set in the schema (see CatalogItem's own comment) — plain
@@ -68,6 +70,8 @@ function CatalogSection({
   items: CatalogItem[];
   onChanged: () => void;
 }) {
+  // Memberships have no PT option: the member app only checks packs.
+  const isPacks = type === "credit_pack";
   const [adding, setAdding] = useState(false);
   const [addForm, setAddForm] = useState<FormState>(emptyForm);
   // Create-only — not part of FormState/parseForm since it's never
@@ -87,6 +91,7 @@ function CatalogSection({
       priceGBP: String(item.priceGBP),
       foundingPriceGBP: item.foundingPriceGBP === null ? "" : String(item.foundingPriceGBP),
       oneTimePerMember: item.oneTimePerMember,
+      trainerOnly: item.trainerOnly,
     });
     setError("");
   }
@@ -99,7 +104,15 @@ function CatalogSection({
     const foundingPriceGBP = form.foundingPriceGBP.trim() === "" ? null : Number(form.foundingPriceGBP);
     if (!form.name.trim() || !form.label.trim() || !Number.isInteger(credits) || credits <= 0 || !(priceGBP > 0)) return null;
     if (foundingPriceGBP !== null && !(foundingPriceGBP >= 0 && foundingPriceGBP <= priceGBP)) return null;
-    return { name: form.name.trim(), label: form.label.trim(), credits, priceGBP, foundingPriceGBP, oneTimePerMember: form.oneTimePerMember };
+    return {
+      name: form.name.trim(),
+      label: form.label.trim(),
+      credits,
+      priceGBP,
+      foundingPriceGBP,
+      oneTimePerMember: form.oneTimePerMember,
+      trainerOnly: form.trainerOnly,
+    };
   }
 
   async function handleCreate() {
@@ -255,6 +268,16 @@ function CatalogSection({
             />
             One-time per member (e.g. an intro offer — a member can only ever buy this once; staff can still sell/grant it again)
           </label>
+          {isPacks && (
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={addForm.trainerOnly}
+                onChange={(e) => setAddForm((f) => ({ ...f, trainerOnly: e.target.checked }))}
+              />
+              PTs only (hidden in the app from everyone except members you&apos;ve marked as a PT on their profile)
+            </label>
+          )}
           <div className="flex gap-2">
             <button type="button" onClick={handleCreate} disabled={busyId === -1} className={buttonClass}>
               {busyId === -1 ? "Saving..." : "Save"}
@@ -289,6 +312,7 @@ function CatalogSection({
               <th className="py-2 font-medium">Price</th>
               <th className="py-2 font-medium">Founding</th>
               <th className="py-2 font-medium">One-time</th>
+              {isPacks && <th className="py-2 font-medium">PTs only</th>}
               <th className="py-2 font-medium">Status</th>
               <th className="py-2 font-medium" />
             </tr>
@@ -296,7 +320,7 @@ function CatalogSection({
           {CATEGORY_ORDER.filter((cat) => items.some((i) => categoryFor(i) === cat)).map((cat) => (
               <tbody key={cat}>
                 <tr>
-                  <td colSpan={9} className="pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <td colSpan={isPacks ? 10 : 9} className="pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     {cat}
                   </td>
                 </tr>
@@ -370,6 +394,16 @@ function CatalogSection({
                                 onChange={(e) => setEditForm((f) => ({ ...f, oneTimePerMember: e.target.checked }))}
                               />
                             </td>
+                            {isPacks && (
+                              <td className="py-2">
+                                <input
+                                  type="checkbox"
+                                  aria-label="PTs only"
+                                  checked={editForm.trainerOnly}
+                                  onChange={(e) => setEditForm((f) => ({ ...f, trainerOnly: e.target.checked }))}
+                                />
+                              </td>
+                            )}
                             <td className="py-2 text-muted-foreground">{item.enabled ? "Enabled" : "Disabled"}</td>
                             <td className="py-2 text-right">
                               <div className="flex justify-end gap-2">
@@ -408,6 +442,7 @@ function CatalogSection({
                                   : formatGBP(item.foundingPriceGBP)}
                             </td>
                             <td className="py-2 text-muted-foreground">{item.oneTimePerMember ? "Yes" : "—"}</td>
+                            {isPacks && <td className="py-2 text-muted-foreground">{item.trainerOnly ? "Yes" : "—"}</td>}
                             <td className="py-2">
                               <span className={item.enabled ? "text-foreground" : "text-muted-foreground"}>
                                 {item.enabled ? "Enabled" : "Disabled"}

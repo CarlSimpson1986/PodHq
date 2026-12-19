@@ -77,6 +77,9 @@ export function MemberProfileView({
   const [earlyAccess, setEarlyAccessState] = useState(profile.earlyAccess);
   const [settingEarlyAccess, setSettingEarlyAccess] = useState(false);
   const [earlyAccessError, setEarlyAccessError] = useState("");
+  const [isTrainer, setIsTrainer] = useState(profile.isTrainer);
+  const [settingTrainer, setSettingTrainer] = useState(false);
+  const [trainerError, setTrainerError] = useState("");
   const [deleteConfirming, setDeleteConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -154,6 +157,29 @@ export function MemberProfileView({
       setEarlyAccessError("Something went wrong. Try again.");
     } finally {
       setSettingEarlyAccess(false);
+    }
+  }
+
+  async function handleToggleTrainer() {
+    setSettingTrainer(true);
+    setTrainerError("");
+    const next = !isTrainer;
+    try {
+      const res = await fetch(`/api/pods/members/${profile.id}/trainer`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ gym: profile.gym, memberId: profile.id, isTrainer: next }),
+      });
+      const body = await res.json();
+      if (body.status !== "ok") {
+        setTrainerError(body.message ?? "Could not update PT status.");
+        return;
+      }
+      setIsTrainer(next);
+    } catch {
+      setTrainerError("Something went wrong. Try again.");
+    } finally {
+      setSettingTrainer(false);
     }
   }
 
@@ -311,6 +337,19 @@ export function MemberProfileView({
           </button>
         </div>
         {earlyAccessError && <p className="mt-1 text-right text-xs text-danger">{earlyAccessError}</p>}
+        <div className="mt-1 flex items-center justify-end gap-2">
+          {isTrainer && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">PT</span>}
+          <button
+            type="button"
+            onClick={handleToggleTrainer}
+            disabled={settingTrainer}
+            title="Lets this member see and buy PT packs in the app"
+            className="text-xs text-muted-foreground underline decoration-dotted hover:text-foreground disabled:opacity-50"
+          >
+            {settingTrainer ? "Saving..." : isTrainer ? "Remove PT status" : "Mark as PT (check their insurance first)"}
+          </button>
+        </div>
+        {trainerError && <p className="mt-1 text-right text-xs text-danger">{trainerError}</p>}
         <div className="mt-3 flex items-center justify-end gap-2 border-t border-card-border pt-3">
           {deleteConfirming ? (
             <>

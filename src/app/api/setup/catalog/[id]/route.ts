@@ -86,6 +86,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       priceGBP: parsed.data.priceGBP,
       foundingPriceGBP: parsed.data.foundingPriceGBP,
       oneTimePerMember: parsed.data.oneTimePerMember,
+      trainerOnly: parsed.data.trainerOnly,
     });
     if (result.status === "not_found") {
       return NextResponse.json({ status: "error", message: "Item not found." }, { status: 404 });
