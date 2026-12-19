@@ -2653,3 +2653,9 @@ Carl: no founding prices at Croydon, a discount code instead. `0127_croydon20_co
 Any member could buy PT packs, some cheaper per session than the member price. `0128_trainer_only_packs.sql`: `catalog_items.trainer_only` (set on existing PT packs, every gym) and `members.is_trainer`. Staff mark a member from their profile ("Mark as PT", after checking insurance; audited `staff_trainer_set`, gym-scoped like early access). Setup has a "PTs only" tick on credit packs. podhq-client hides these packs from everyone else, signed-out visitors included, and `/api/checkout` refuses them; Buy Credits tells trainers to email hello@myfitpod.co.uk. Staff sales in podHQ are unaffected. The mark works at every gym, as packs can be bought across gyms.
 
 **Verified:** `0128` run twice on a throwaway Postgres; tsc/eslint/vitest/builds clean in both repos. `0128` applied by Carl 12-19; signed-out price lists at all 11 gyms compared old vs new, only PT packs hidden. **Outstanding:** mark existing PT buyers (`queries/pt_pack_buyers.sql`); not clicked through signed in.
+
+## 96. Croydon opens by itself on Monday 21 December + app lock question — 2026-12-19
+
+podhq-client only. `OPENING_SOON_GYMS` now holds an opening time per gym (Croydon: midnight at the start of 2026-12-21, UK), so booking, waitlist and the trial unlock without a push; the Book page names the date. Replaces "remove the gym from the list on launch day". Home asks once whether to turn the app lock on (`app-lock-prompt.tsx`; app 1.2.0+, phone has a screen lock, guided tour finished); "Not now" is remembered on that phone. Profile's switch shares the same code (`lib/app-lock/switch.ts`).
+
+**Verified:** tests cover the second before and the moment of opening; tsc/eslint/vitest/build clean. **Outstanding:** the question hasn't been tried on a phone. Croydon signups were promised an email when booking opens and nothing sends one.

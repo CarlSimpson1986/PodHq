@@ -15,7 +15,7 @@ before moving to the next. Don't jump ahead to a later stage unprompted.
 Full detail in `ROADMAP_HISTORY.md`.
 
 1. **Scaffold** — Next.js/Tailwind/Supabase/PWA config. Done.
-2. **Auth** — login/MFA/lockout/magic-link. Done; hardened for a CSP hydration bug and a shared Auth Site-URL misconfig.
+2. **Auth** — login/MFA/lockout/magic-link. Done.
 3. **DB helpers** — Supabase server client, typed queries. Done.
 4. **Dashboard** (`/dashboard`) — admin all-gyms + owner single-gym, stat cards, ARPM, 12mo trend. Done.
 5. **Revenue** (`/revenue`) — presets, category charts, top products/customers, month drill-down (27). Done.
@@ -84,7 +84,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 82. **Exercise levels + choose harder** (`0119`) — beginners skip risky moves; opt in. #83.
 83. **Trial messages + 20% first-month offer** (podhq-client) — daily through the trial; offer for 7 days after. #84.
 84. **Croydon per-room PDK groups + Gym Door ID** (`0121`-`0122`) — Gym Access / Recovery Access; Gym Door has a new PDK ID. Live-tested. #85.
-85. **Grant recovery credits + 30-min calendar rows** — rows follow slot length. #86.
+85. **Grant recovery credits + 30-min calendar rows** — #86.
 86. **Rewards visit card** (`0120`/`0124`): 10 visits = 1 free credit. #87.
 87. **Gym choice carries across pages + trusted devices** (`0125`): `getInitialGym` cookie; `requireMfaCode` guards keys/refunds/accounts. #88.
 88. **Croydon sales live** — `APP_ONLY_GYMS` (both repos): Connect sales recorded by webhook. #89.
@@ -92,6 +92,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 90. **Pod Assist member counts** — paying members per gym + door system; Hackney/Crewe = Kisi, separate org. #91.
 91. **App update notices** (`0126`) — Admin queues an Android push; client cron sends. #92.
 92. **PT packs only for PTs** (`0128`) — `is_trainer` mark, `trainer_only` packs. #95.
+93. **Croydon auto-opens 21 Dec + app lock question** — #96.
 
 ## Database schema
 
