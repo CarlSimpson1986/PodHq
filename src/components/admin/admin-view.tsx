@@ -6,6 +6,7 @@ import { SystemStatusCard } from "./system-status-card";
 import { CreateOwnerForm } from "./create-owner-form";
 import { UserList } from "./user-list";
 import { ExportReportsCard } from "./export-reports-card";
+import { AppUpdateCard } from "./app-update-card";
 
 interface AdminViewProps {
   currentUserId: string;
@@ -52,6 +53,7 @@ export function AdminView({ currentUserId, initialUsers, initialStatus }: AdminV
         <CreateOwnerForm onCreated={refetch} />
         <UserList users={users} currentUserId={currentUserId} onChanged={refetch} />
         <ExportReportsCard />
+        <AppUpdateCard />
       </div>
     </div>
   );

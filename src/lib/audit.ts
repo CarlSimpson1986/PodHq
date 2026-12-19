@@ -13,6 +13,7 @@ export type AuthEventType =
   | "admin_lockout_reset"
   | "admin_password_reset"
   | "admin_account_deleted"
+  | "admin_app_update_announced"
   | "staff_credit_grant"
   | "staff_founding_member_set"
   | "staff_early_access_set"

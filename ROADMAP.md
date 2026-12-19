@@ -78,18 +78,19 @@ Full detail in `ROADMAP_HISTORY.md`.
 76. **Early access** (`0113`) — staff tick on member profile lets one member book at an opening-soon gym (Sahir, Croydon). Calendar "View profile" link. #77.
 77. **Hove per-room PDK groups** (`0114`) — rooms name their group (Gym Access / Recovery Access); default stays Booking Access. #78.
 78. **Pod Coach trial tags** (`/trials`) — derived pending/active/expired/converted, dashboard cards, daily Brevo attribute sync. #79.
-79. **Launch-readiness audit** (`0115`-`0116`) — 20-way booking races pass; 3hr refund restored; signup lookup uncapped. #80.
-80. **Unlock step timings + 5-min waitlist cron** (`0117`) — per-step ms in `pod_access_events.timings_ms`. #81.
+79. **Launch-readiness audit** (`0115`-`0116`) — races pass; 3hr refund restored. #80.
+80. **Unlock step timings + 5-min waitlist cron** (`0117`) — `timings_ms`. #81.
 81. **Track any workout + calisthenics** (`0118`) — home/elsewhere sessions, 50 new exercises, trial onboarding (podhq-client). #82.
 82. **Exercise levels + choose harder** (`0119`) — beginners skip 36 risky-alone moves; opt in per category or one-off. #83.
 83. **Trial messages + 20% first-month offer** (podhq-client) — daily email/push through the 10-day trial; automatic offer for 7 days after. #84.
 84. **Croydon per-room PDK groups + Gym Door ID** (`0121`-`0122`) — Gym Access / Recovery Access; Gym Door has a new PDK ID. Live-tested. #85.
 85. **Grant recovery credits + 30-min calendar rows** — Gym/Recovery picker; rows follow slot length. #86.
 86. **Rewards visit card** (`0120`/`0124`): 10 visits = 1 free credit. #87.
-87. **Gym choice carries across pages + trusted devices** (`0125`): cookie via `getInitialGym`; admin skips MFA 30 days, `requireMfaCode` guards keys/refunds/accounts. #88.
+87. **Gym choice carries across pages + trusted devices** (`0125`): `getInitialGym` cookie; `requireMfaCode` guards keys/refunds/accounts. #88.
 88. **Croydon sales live** — `APP_ONLY_GYMS` (both repos): Connect sales recorded by webhook. #89.
 89. **Members for Croydon** — app purchases + door visits, live. #90.
 90. **Pod Assist member counts** — paying members per gym + door system; Hackney/Crewe = Kisi, separate org. #91.
+91. **App update notices** (`0126`) — Admin queues an Android push; client cron sends. #92.
 
 ## Database schema
 
