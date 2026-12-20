@@ -39,6 +39,8 @@ export interface PodResource {
   podCapacity: number;
   openHour: number;
   closeHour: number;
+  // UK hours whose slots an off-peak credit can book (0130); empty if none.
+  offPeakHours: number[];
   // Which pod_resources.equipment categories this pod actually has —
   // gates podhq-client's AI Coach exercise selection there (see
   // 0056_pod_resources_equipment.sql). Empty means unconfigured, which
@@ -74,6 +76,8 @@ export interface MemberProfile {
   creditBalance: number;
   // Recovery credits, or null when the member's gym has no recovery room.
   recoveryBalance: number | null;
+  // Off-peak gym credits (0130), or null when the member's gym has no off-peak.
+  offPeakBalance: number | null;
   foundingMember: boolean;
   earlyAccess: boolean;
   isTrainer: boolean;
@@ -91,7 +95,7 @@ export async function getPodResourcesForGym(gym: GymName): Promise<PodResource[]
   const { data, error } = await admin
     .from("pod_resources")
     .select(
-      "id, gym, resource_key, label, credit_type, slot_duration_minutes, access_provider, pod_capacity, open_hour, close_hour, equipment"
+      "id, gym, resource_key, label, credit_type, slot_duration_minutes, access_provider, pod_capacity, open_hour, close_hour, off_peak_hours, equipment"
     )
     .eq("gym", gym)
     .order("resource_key");
@@ -109,6 +113,7 @@ export async function getPodResourcesForGym(gym: GymName): Promise<PodResource[]
     podCapacity: row.pod_capacity,
     openHour: row.open_hour,
     closeHour: row.close_hour,
+    offPeakHours: row.off_peak_hours ?? [],
     equipment: (row.equipment ?? []) as EquipmentType[],
   }));
 }
@@ -118,7 +123,7 @@ export async function getPodResourceById(resourceId: number): Promise<PodResourc
   const { data, error } = await admin
     .from("pod_resources")
     .select(
-      "id, gym, resource_key, label, credit_type, slot_duration_minutes, access_provider, pod_capacity, open_hour, close_hour, equipment"
+      "id, gym, resource_key, label, credit_type, slot_duration_minutes, access_provider, pod_capacity, open_hour, close_hour, off_peak_hours, equipment"
     )
     .eq("id", resourceId)
     .maybeSingle();
@@ -137,6 +142,7 @@ export async function getPodResourceById(resourceId: number): Promise<PodResourc
     podCapacity: data.pod_capacity,
     openHour: data.open_hour,
     closeHour: data.close_hour,
+    offPeakHours: data.off_peak_hours ?? [],
     equipment: (data.equipment ?? []) as EquipmentType[],
   };
 }
@@ -303,6 +309,23 @@ export async function getMemberProfile(memberId: number): Promise<MemberProfile 
     recoveryBalance = (rb as number) ?? 0;
   }
 
+  const { data: offPeakRooms, error: offPeakRoomsError } = await admin
+    .from("pod_resources")
+    .select("id")
+    .eq("gym", data.gym)
+    .not("off_peak_hours", "is", null)
+    .limit(1);
+  if (offPeakRoomsError) throw offPeakRoomsError;
+  let offPeakBalance: number | null = null;
+  if (offPeakRooms && offPeakRooms.length > 0) {
+    const { data: op, error: opError } = await admin.rpc("get_credit_balance", {
+      p_member_id: memberId,
+      p_credit_type: "pod_offpeak",
+    });
+    if (opError) throw opError;
+    offPeakBalance = (op as number) ?? 0;
+  }
+
   return {
     id: data.id,
     name: data.name,
@@ -321,6 +344,7 @@ export async function getMemberProfile(memberId: number): Promise<MemberProfile 
     isTrainer: data.is_trainer,
     creditBalance: (balance as number) ?? 0,
     recoveryBalance,
+    offPeakBalance,
   };
 }
 

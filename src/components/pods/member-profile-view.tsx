@@ -39,6 +39,8 @@ function formatAddress(profile: MemberProfile) {
   return parts.length > 0 ? parts.join(", ") : "Not provided";
 }
 
+type GrantType = "pod" | "recovery" | "pod_offpeak";
+
 export function MemberProfileView({
   profile,
   initialBookings,
@@ -65,7 +67,8 @@ export function MemberProfileView({
   const [rowError, setRowError] = useState<Record<string, string>>({});
   const [balance, setBalance] = useState(profile.creditBalance);
   const [recoveryBalance, setRecoveryBalance] = useState(profile.recoveryBalance);
-  const [grantType, setGrantType] = useState<"pod" | "recovery">("pod");
+  const [offPeakBalance, setOffPeakBalance] = useState(profile.offPeakBalance);
+  const [grantType, setGrantType] = useState<GrantType>("pod");
   const [membership, setMembership] = useState(initialMembership);
   const [grantAmount, setGrantAmount] = useState(1);
   const [granting, setGranting] = useState(false);
@@ -103,6 +106,7 @@ export function MemberProfileView({
         return;
       }
       if (body.creditType === "recovery") setRecoveryBalance(body.newBalance);
+      else if (body.creditType === "pod_offpeak") setOffPeakBalance(body.newBalance);
       else setBalance(body.newBalance);
       setGrantOpen(false);
       setGrantAmount(1);
@@ -250,19 +254,26 @@ export function MemberProfileView({
                   &middot; {recoveryBalance} recovery credit{recoveryBalance === 1 ? "" : "s"}
                 </>
               )}
+              {offPeakBalance !== null && (
+                <>
+                  {" "}
+                  &middot; {offPeakBalance} off-peak credit{offPeakBalance === 1 ? "" : "s"}
+                </>
+              )}
             </span>
             {grantOpen ? (
               <div className="flex items-center gap-2">
-                {recoveryBalance !== null && (
+                {(recoveryBalance !== null || offPeakBalance !== null) && (
                   <select
                     aria-label="Credit type"
                     value={grantType}
-                    onChange={(e) => setGrantType(e.target.value === "recovery" ? "recovery" : "pod")}
+                    onChange={(e) => setGrantType(e.target.value as GrantType)}
                     className="rounded-md border border-card-border bg-card px-2 py-1 text-xs text-foreground"
                     disabled={granting}
                   >
                     <option value="pod">Gym</option>
-                    <option value="recovery">Recovery</option>
+                    {recoveryBalance !== null && <option value="recovery">Recovery</option>}
+                    {offPeakBalance !== null && <option value="pod_offpeak">Off-peak gym</option>}
                   </select>
                 )}
                 <input
@@ -391,6 +402,7 @@ export function MemberProfileView({
             onCompSuccess={({ balances, membership: newMembership }) => {
               if (balances?.pod !== undefined) setBalance(balances.pod);
               if (balances?.recovery !== undefined) setRecoveryBalance(balances.recovery);
+              if (balances?.pod_offpeak !== undefined) setOffPeakBalance(balances.pod_offpeak);
               if (newMembership) setMembership(newMembership);
             }}
           />

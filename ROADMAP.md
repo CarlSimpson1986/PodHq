@@ -57,9 +57,9 @@ Full detail in `ROADMAP_HISTORY.md`.
 55. **Pod Assist** (`0078`) — owner/admin AI chat agent (tool-calling only), marketing-playbook tool, digest cron. Live.
 56. **Standalone Stripe + Stripe-fed Revenue** (`0084`) — per-gym key on `/setup`; webhook writes purchases into `Revenue`. Live.
 57. **Booking credit double-spend race fixed** (`0086`) — per-member advisory lock. Plus refund/account/publishable-key fixes (`0087`).
-58. **Exercise video library (75)** — 22 new exercises. Safety tips need review.
+58. **Exercise video library (75)** — 22 new exercises.
 59. **Workout "why" explainability** (`0088`) — `weight_change_reason`. Live.
-60. **Exercise-avoid memory + readiness check** (`0089`-`0090`) — persistent "never suggest again," self-reported readiness; chat safety audit. Live.
+60. **Exercise-avoid memory + readiness check** (`0089`-`0090`) — persistent "never suggest again," self-reported readiness. Live.
 61. **podhq-client pre-launch audit** (`0091`-`0092`) — emergency detection, waitlist/webhook/voucher/booking fixes, eval suite 11/11.
 62. **Rest/session timers** (`0093`) — rest + unlock-tied session timers, duration feedback. Email rebrand, Android geofix.
 63. **Decline-detection** (`0094`, podhq-client) — e1RM+RPE trend flags a declining lift. Live.
@@ -67,7 +67,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 65. **Staff "Delete member"** (`0096`-`0097`, `0104`) — cascade + auth user delete, gym-scoped, audited. PDK holder not removed.
 66. **Attendance** (`/door-traffic`; `0102`-`0103`) — Kisi + PDK entries cached monthly in `door_entries`, charts per gym.
 67. **Exercise video bulk replace** (`/exercise-videos`) — multi-file upload matched by filename. 2026-10-03.
-68. **PDK live at Hove + two-door unlock** (`0105`) — main/gym/recovery doors; "Open main door" + "Open <room> door". History #69.
+68. **PDK live at Hove + two-door unlock** (`0105`) — main/gym/recovery doors; "Open main door" + "Open <room> door". #69.
 69. **App lead nurture via Brevo** (`0106`) — consenting signups → gym Brevo list; purchase removes. #70.
 70. **Hove PDK unlock + booking-length access** (`0107`-`0108`) — Booking Access group + rule; cron drops members 5 min post-slot. #71.
 71. **Stable paging order** — paged Revenue/attendance loops `.order("id")`; blank `sold_to` skipped. #72.
@@ -83,7 +83,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 81. **Track any workout + calisthenics** (`0118`) — home/elsewhere sessions, 50 new exercises, trial onboarding (podhq-client). #82.
 82. **Exercise levels + choose harder** (`0119`) — beginners skip risky moves; opt in. #83.
 83. **Trial messages + 20% first-month offer** (podhq-client) — daily through the trial; offer for 7 days after. #84.
-84. **Croydon per-room PDK groups + Gym Door ID** (`0121`-`0122`) — Gym Access / Recovery Access; Gym Door has a new PDK ID. Live-tested. #85.
+84. **Croydon per-room PDK groups + Gym Door ID** (`0121`-`0122`) — Gym Access / Recovery Access; Gym Door has a new PDK ID. #85.
 85. **Grant recovery credits + 30-min calendar rows** — #86.
 86. **Rewards visit card** (`0120`/`0124`): 10 visits = 1 free credit. #87.
 87. **Gym choice carries across pages + trusted devices** (`0125`): `getInitialGym` cookie; `requireMfaCode` guards keys/refunds/accounts. #88.
@@ -94,6 +94,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 92. **PT packs only for PTs** (`0128`) — `is_trainer` mark, `trainer_only` packs. #95.
 93. **Croydon auto-opens 21 Dec + app lock question** — #96.
 94. **Door help + staff open door** (`/pods/open-door/[id]`) — reasons, help email, PDK links self-repair. Live. #97.
+95. **Croydon prices, 24h, off-peak** (`0129`-`0130`) — `off_peak_hours`, `pod_offpeak` credit. #99.
 
 ## Database schema
 

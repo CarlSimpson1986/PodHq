@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GymSelect } from "@/components/ui/gym-select";
 import { EQUIPMENT_TYPES, type EquipmentType, type GymName } from "@/lib/data/types";
+import { isOffPeakSlot, offPeakTimesLabel } from "@/lib/pods/off-peak";
 import type { PodBooking, PodMember, PodResource, SlotDetail, WaitlistCount } from "@/lib/data/pods";
 
 type ViewMode = "day" | "week" | "month";
@@ -239,6 +240,7 @@ export function CalendarView({
   }
 
   const capacity = resource?.podCapacity ?? 1;
+  const offPeakHours = resource?.offPeakHours ?? [];
 
   function headerLabel() {
     if (view === "day") return anchor.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -369,6 +371,12 @@ export function CalendarView({
         </section>
       )}
 
+      {offPeakHours.length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          {resource?.label} off-peak: {offPeakTimesLabel(offPeakHours)}, every day.
+        </p>
+      )}
+
       {loading && <p className="text-xs text-muted-foreground">Loading...</p>}
 
       {view === "month" ? (
@@ -445,14 +453,13 @@ export function CalendarView({
                     const count = countAt(day, minute);
                     const full = count >= capacity;
                     const waiting = waitlistCountAt(day, minute);
+                    const slotDate = new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(minute / 60), minute % 60);
                     return (
                       <td key={`${day.toISOString()}-${minute}`} className="border border-card-border p-0">
                         <button
                           type="button"
                           disabled={!resourceId}
-                          onClick={() =>
-                            setSelectedSlot(new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(minute / 60), minute % 60))
-                          }
+                          onClick={() => setSelectedSlot(slotDate)}
                           className={`flex ${slotMinutes < 60 ? "h-12" : "h-20"} w-full flex-col items-center justify-center gap-0.5 transition-colors disabled:opacity-50 ${
                             full
                               ? "bg-danger text-white hover:bg-danger/90"
@@ -464,6 +471,9 @@ export function CalendarView({
                           <span className="tabular-nums text-sm font-medium">
                             {count}/{capacity}
                           </span>
+                          {isOffPeakSlot(slotDate, offPeakHours) && (
+                            <span className={`text-[11px] ${full ? "text-white/80" : "text-muted-foreground"}`}>Off-peak</span>
+                          )}
                           {waiting > 0 && (
                             <span className={`tabular-nums text-[11px] ${full ? "text-white/80" : "text-muted-foreground"}`}>
                               {waiting} waiting
@@ -486,6 +496,7 @@ export function CalendarView({
           resourceId={resourceId}
           resourceLabel={resource?.label ?? ""}
           slot={selectedSlot}
+          offPeak={isOffPeakSlot(selectedSlot, offPeakHours)}
           members={members}
           onClose={() => setSelectedSlot(null)}
           onChanged={() => fetchRange(gym, rangeStart, rangeEndExclusive)}
@@ -500,6 +511,7 @@ function SlotPanel({
   resourceId,
   resourceLabel,
   slot,
+  offPeak,
   members,
   onClose,
   onChanged,
@@ -508,6 +520,7 @@ function SlotPanel({
   resourceId: number;
   resourceLabel: string;
   slot: Date;
+  offPeak: boolean;
   members: PodMember[];
   onClose: () => void;
   onChanged: () => void;
@@ -598,6 +611,7 @@ function SlotPanel({
             </h2>
             <p className="text-sm text-muted-foreground">
               {formatMinute(slot.getHours() * 60 + slot.getMinutes())} &middot; {resourceLabel || gym}
+              {offPeak && " · Off-peak"}
             </p>
           </div>
           <button type="button" onClick={onClose} className="text-muted-foreground hover:text-foreground">
