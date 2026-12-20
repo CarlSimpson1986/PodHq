@@ -472,7 +472,7 @@ export function CalendarView({
                             {count}/{capacity}
                           </span>
                           {isOffPeakSlot(slotDate, offPeakHours) && (
-                            <span className={`text-[11px] ${full ? "text-white/80" : "text-muted-foreground"}`}>Off-peak</span>
+                            <span className="rounded-full bg-green-100 px-1.5 text-[11px] font-medium text-green-800">Off-peak</span>
                           )}
                           {waiting > 0 && (
                             <span className={`tabular-nums text-[11px] ${full ? "text-white/80" : "text-muted-foreground"}`}>
@@ -611,7 +611,9 @@ function SlotPanel({
             </h2>
             <p className="text-sm text-muted-foreground">
               {formatMinute(slot.getHours() * 60 + slot.getMinutes())} &middot; {resourceLabel || gym}
-              {offPeak && " · Off-peak"}
+              {offPeak && (
+                <span className="ml-2 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">Off-peak</span>
+              )}
             </p>
           </div>
           <button type="button" onClick={onClose} className="text-muted-foreground hover:text-foreground">
