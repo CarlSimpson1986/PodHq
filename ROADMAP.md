@@ -57,7 +57,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 55. **Pod Assist** (`0078`) — owner/admin AI chat agent (tool-calling only), marketing-playbook tool, digest cron. Live.
 56. **Standalone Stripe + Stripe-fed Revenue** (`0084`) — per-gym key on `/setup`; webhook writes purchases into `Revenue`. Live.
 57. **Booking credit double-spend race fixed** (`0086`) — per-member advisory lock. Plus refund/account/publishable-key fixes (`0087`).
-58. **Exercise video library (75)** — 22 new exercises, `pull_up_bar`, waiver clause. Safety tips need review.
+58. **Exercise video library (75)** — 22 new exercises. Safety tips need review.
 59. **Workout "why" explainability + redesign** (`0088`) — `weight_change_reason`, plain-English RPE readout. Live.
 60. **Exercise-avoid memory + readiness check** (`0089`-`0090`) — persistent "never suggest again," self-reported readiness; chat safety audit. Live.
 61. **podhq-client pre-launch audit** (`0091`-`0092`) — emergency detection, waitlist/webhook/voucher/booking fixes, eval suite 11/11.
@@ -93,6 +93,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 91. **App update notices** (`0126`) — Admin queues an Android push; client cron sends. #92.
 92. **PT packs only for PTs** (`0128`) — `is_trainer` mark, `trainer_only` packs. #95.
 93. **Croydon auto-opens 21 Dec + app lock question** — #96.
+94. **Door help + staff open door** (`/pods/open-door/[id]`) — reasons, help email, PDK links self-repair. Live. #97.
 
 ## Database schema
 
@@ -188,9 +189,8 @@ than silently producing a misleadingly low aggregate. (A similar Aylesbury
 Berryfields `Revenue` gap **was** resolved 2026-07-28 — upstream re-run,
 confirmed not app-caused. Full notes in `ROADMAP_HISTORY.md`.)
 
-**Door access:** PDK at Fairford Leys and Hove, Kisi elsewhere — door
-entries already cached in `door_entries` (Stage 66). Don't over-invest
-working around the attendance CSV's limits.
+**Door access:** PDK at Fairford Leys, Hove and Croydon, Kisi elsewhere;
+entries cached in `door_entries` (Stage 66).
 
 ## Feature specs — key fixed lists
 
