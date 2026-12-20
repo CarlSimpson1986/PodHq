@@ -33,7 +33,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 17. **Staff refunds** — Stripe refund API, ledger corrected via `charge.refunded` webhook. Verified live 2026-08-14.
 18. **`/pods`→"App unlocks"** — live app door-unlock log, 15s polling.
 19. **Member profiles + Calendar** — `/pods/members/[id]`, `/pods/calendar`. Verified live 2026-08-22.
-20. **Light theme** — content area dark→light w/ WCAG fixes; sidebar reverted to black same day.
+20. **Light theme** — light content area, black sidebar.
 21. **Staff sell/comp + card-on-file + catalog** (`/setup`) — embedded Checkout, `catalog_items`.
 22. **OWASP audit** — IDOR, Stripe idempotency, TOCTOU, atomic rate limiter, dep patches.
 23. **Brevo + Resend config** (`/setup`, admin) — encrypted per-gym keys. Applied & verified 2026-08-16.
@@ -57,7 +57,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 55. **Pod Assist** (`0078`) — owner/admin AI chat agent (tool-calling only), marketing-playbook tool, digest cron. Live.
 56. **Standalone Stripe + Stripe-fed Revenue** (`0084`) — per-gym key on `/setup`; webhook writes purchases into `Revenue`. Live.
 57. **Booking credit double-spend race fixed** (`0086`) — per-member advisory lock. Plus refund/account/publishable-key fixes (`0087`).
-58. **Exercise video library (75)** — 22 new exercises.
+58. **Exercise video library (75)** — 22 new exercises. Safety tips need review.
 59. **Workout "why" explainability** (`0088`) — `weight_change_reason`. Live.
 60. **Exercise-avoid memory + readiness check** (`0089`-`0090`) — persistent "never suggest again," self-reported readiness. Live.
 61. **podhq-client pre-launch audit** (`0091`-`0092`) — emergency detection, waitlist/webhook/voucher/booking fixes, eval suite 11/11.
