@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createSessionClient } from "@/lib/supabase/server";
 import { requireMfaCode } from "@/lib/auth/require-mfa-code";
 import { getGymScope } from "@/lib/auth/gym-scope";
-import { announceAndroidUpdate, getAppUpdatesSummary } from "@/lib/data/app-updates";
+import { announceAppUpdate, getAppUpdatesSummary } from "@/lib/data/app-updates";
 import { announceAppUpdateSchema } from "@/lib/validation/app-updates";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ status: "error", message: "Account has no email on record." }, { status: 400 });
     }
 
-    const result = await announceAndroidUpdate(parsed.data.version, { userId: user.id, email: user.email });
+    const result = await announceAppUpdate(parsed.data.platform, parsed.data.version, { userId: user.id, email: user.email });
     if (result.status === "already_announced") {
       return NextResponse.json(
         { status: "error", message: `Members have already been told about version ${parsed.data.version}.` },

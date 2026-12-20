@@ -9,8 +9,11 @@ import { logAuthEvent } from "@/lib/audit";
 const HISTORY_LENGTH = 5;
 const UNIQUE_VIOLATION = "23505";
 
+export type AppPlatform = "android" | "ios";
+
 export interface AppUpdateNotice {
   id: number;
+  platform: AppPlatform;
   version: string;
   createdAt: string;
   startedAt: string | null;
@@ -19,13 +22,14 @@ export interface AppUpdateNotice {
 }
 
 export interface AppUpdatesSummary {
-  /** Android phones with notifications on. A count only, never whose. */
-  androidPhones: number;
+  /** Phones with notifications on. Counts only, never whose. */
+  phones: Record<AppPlatform, number>;
   notices: AppUpdateNotice[];
 }
 
 interface NoticeRow {
   id: number;
+  platform: AppPlatform;
   version: string;
   created_at: string;
   started_at: string | null;
@@ -35,22 +39,26 @@ interface NoticeRow {
 
 export async function getAppUpdatesSummary(): Promise<AppUpdatesSummary> {
   const admin = createAdminClient();
-  const [phones, notices] = await Promise.all([
-    admin.from("push_device_tokens").select("id", { count: "exact", head: true }).eq("platform", "android"),
+  const countPhones = (platform: AppPlatform) =>
+    admin.from("push_device_tokens").select("id", { count: "exact", head: true }).eq("platform", platform);
+  const [android, ios, notices] = await Promise.all([
+    countPhones("android"),
+    countPhones("ios"),
     admin
       .from("app_update_notices")
-      .select("id, version, created_at, started_at, finished_at, sent_count")
-      .eq("platform", "android")
+      .select("id, platform, version, created_at, started_at, finished_at, sent_count")
       .order("id", { ascending: false })
       .limit(HISTORY_LENGTH),
   ]);
-  if (phones.error) throw new Error(phones.error.message);
+  if (android.error) throw new Error(android.error.message);
+  if (ios.error) throw new Error(ios.error.message);
   if (notices.error) throw new Error(notices.error.message);
 
   return {
-    androidPhones: phones.count ?? 0,
+    phones: { android: android.count ?? 0, ios: ios.count ?? 0 },
     notices: ((notices.data ?? []) as NoticeRow[]).map((row) => ({
       id: row.id,
+      platform: row.platform,
       version: row.version,
       createdAt: row.created_at,
       startedAt: row.started_at,
@@ -60,13 +68,14 @@ export async function getAppUpdatesSummary(): Promise<AppUpdatesSummary> {
   };
 }
 
-export async function announceAndroidUpdate(
+export async function announceAppUpdate(
+  platform: AppPlatform,
   version: string,
   actor: { userId: string; email: string }
 ): Promise<{ status: "ok" } | { status: "already_announced" }> {
   const { error } = await createAdminClient()
     .from("app_update_notices")
-    .insert({ platform: "android", version, created_by: actor.userId });
+    .insert({ platform, version, created_by: actor.userId });
   if (error?.code === UNIQUE_VIOLATION) return { status: "already_announced" };
   if (error) throw new Error(error.message);
 
@@ -74,7 +83,7 @@ export async function announceAndroidUpdate(
     email: actor.email,
     userId: actor.userId,
     eventType: "admin_app_update_announced",
-    detail: JSON.stringify({ platform: "android", version }),
+    detail: JSON.stringify({ platform, version }),
   });
   return { status: "ok" };
 }
