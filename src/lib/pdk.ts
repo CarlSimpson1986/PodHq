@@ -66,6 +66,22 @@ async function fetchSystemToken(systemId: string): Promise<string> {
   return token;
 }
 
+// False only when PDK says this holder doesn't exist (404). Any other
+// answer, including an error, counts as "exists", so a member is only ever
+// re-linked when their saved link is really gone. A holder someone has
+// disabled still exists, and stays blocked.
+export async function holderExists(systemId: string, systemToken: string, holderId: string): Promise<boolean> {
+  try {
+    const res = await fetch(`https://systems.pdk.io/${systemId}/holders/${holderId}`, {
+      headers: { Authorization: `Bearer ${systemToken}` },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    return res.status !== 404;
+  } catch {
+    return true;
+  }
+}
+
 export interface NewHolder {
   firstName: string;
   lastName: string;
@@ -198,7 +214,7 @@ export async function ensureAccessHolder(
 export async function virtualRead(
   systemToken: string,
   ids: { systemId: string; cloudNodeId: string; deviceId: string; holderId: string }
-): Promise<{ ok: boolean; detail: string }> {
+): Promise<{ ok: boolean; detail: string; status: number }> {
   const res = await fetch(
     `https://systems.pdk.io/${ids.systemId}/cloud-nodes/${ids.cloudNodeId}/devices/${ids.deviceId}/virtual-read`,
     {
@@ -211,5 +227,5 @@ export async function virtualRead(
   if (res.status === 401) {
     systemTokenCache.delete(ids.systemId);
   }
-  return { ok: res.ok, detail: res.ok ? "" : `${res.status}: ${await res.text()}` };
+  return { ok: res.ok, status: res.status, detail: res.ok ? "" : `${res.status}: ${await res.text()}` };
 }

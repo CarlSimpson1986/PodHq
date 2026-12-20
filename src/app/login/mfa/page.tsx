@@ -3,16 +3,12 @@
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
+import { safeNext } from "@/lib/auth/safe-next";
 
 const inputClass =
   "w-full rounded-md border border-card-border bg-background px-3 py-2 text-center text-lg tracking-[0.5em] text-foreground focus:border-accent focus:outline-none";
 const buttonClass =
   "w-full rounded-md bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover disabled:opacity-50";
-
-// Only ever set by our own auth/callback redirect (recovery + already-enrolled
-// MFA needs the challenge cleared before Supabase will accept a password
-// change) — allowlisted rather than trusted verbatim from the query string.
-const ALLOWED_NEXT = new Set(["/login/set-password"]);
 
 export default function MfaChallengePage() {
   return (
@@ -30,8 +26,9 @@ export default function MfaChallengePage() {
 
 function MfaChallengeInner() {
   const searchParams = useSearchParams();
-  const next = searchParams.get("next");
-  const redirectTo = next && ALLOWED_NEXT.has(next) ? next : "/dashboard";
+  // Set by auth/callback (recovery needs the code before Supabase accepts a
+  // new password) or an emailed open-door link. Allowlisted in safeNext.
+  const redirectTo = safeNext(searchParams.get("next")) ?? "/dashboard";
 
   const [factorId, setFactorId] = useState<string | null>(null);
   const [code, setCode] = useState("");

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNext, withNext } from "@/lib/auth/safe-next";
 import { isTrustedDevice, TRUSTED_DEVICE_COOKIE } from "@/lib/auth/trusted-device";
 
 const PUBLIC_PATHS = [
@@ -94,10 +95,12 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   const isPublic = isPublicPath(pathname);
+  // Kept through sign-in and the code, so an emailed link still lands.
+  const next = safeNext(request.nextUrl.searchParams.get("next")) ?? safeNext(pathname);
 
   if (!user) {
     if (isPublic) return supabaseResponse;
-    const loginUrl = new URL("/login", request.url);
+    const loginUrl = new URL(withNext("/login", next), request.url);
     return NextResponse.redirect(loginUrl);
   }
 
@@ -115,7 +118,7 @@ export async function updateSession(request: NextRequest) {
     // session stays AAL1, so requireMfaCode still guards sensitive routes.
     const trusted = await isTrustedDevice(supabase, user.id, request.cookies.get(TRUSTED_DEVICE_COOKIE)?.value);
     if (!trusted) {
-      return isPublic ? supabaseResponse : NextResponse.redirect(new URL("/login/mfa", request.url));
+      return isPublic ? supabaseResponse : NextResponse.redirect(new URL(withNext("/login/mfa", next), request.url));
     }
   }
 
@@ -170,7 +173,7 @@ export async function updateSession(request: NextRequest) {
   // this gate is reached the user is "fully authenticated" but still needs
   // this exact page to finish what the recovery link started.
   if (pathname.startsWith("/login") && pathname !== "/login/set-password") {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    return NextResponse.redirect(new URL(next ?? "/dashboard", request.url));
   }
 
   if (pathname.startsWith("/admin") && role !== "admin") {

@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
+import { safeNext, withNext } from "@/lib/auth/safe-next";
 import { TurnstileWidget } from "@/components/auth/turnstile-widget";
 
 const CAPTCHA_TIMEOUT_MS = 8000;
@@ -71,12 +72,13 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password, captchaToken }),
       });
       const body = await res.json();
+      const next = safeNext(new URLSearchParams(window.location.search).get("next"));
       if (body.status === "ok") {
-        router.push("/dashboard");
+        router.push(next ?? "/dashboard");
       } else if (body.status === "password_change_required") {
         router.push("/login/set-password");
       } else if (body.status === "mfa_required") {
-        router.push("/login/mfa");
+        router.push(withNext("/login/mfa", next));
       } else if (body.status === "mfa_setup_required") {
         router.push("/login/mfa-setup");
       } else {
