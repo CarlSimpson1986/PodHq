@@ -50,6 +50,7 @@ export function MemberProfileView({
   creditPacks,
   membershipTiers,
   trialStatus,
+  isAdmin,
 }: {
   profile: MemberProfile;
   initialBookings: MemberBooking[];
@@ -59,6 +60,7 @@ export function MemberProfileView({
   creditPacks: CatalogItem[];
   membershipTiers: CatalogItem[];
   trialStatus: TrialStatus | null;
+  isAdmin: boolean;
 }) {
   const router = useRouter();
   const [transactions, setTransactions] = useState(initialTransactions);
@@ -70,6 +72,7 @@ export function MemberProfileView({
   const [offPeakBalance, setOffPeakBalance] = useState(profile.offPeakBalance);
   const [grantType, setGrantType] = useState<GrantType>("pod");
   const [membership, setMembership] = useState(initialMembership);
+  const [creditAction, setCreditAction] = useState<"add" | "remove">("add");
   const [grantAmount, setGrantAmount] = useState(1);
   const [granting, setGranting] = useState(false);
   const [grantOpen, setGrantOpen] = useState(false);
@@ -87,6 +90,10 @@ export function MemberProfileView({
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
+  // An admin can add off-peak credits for a member of any gym: they book
+  // Croydon's off-peak slots whatever the member's home gym is.
+  const showOffPeak = offPeakBalance !== null || isAdmin;
+
   function rowKey(t: RefundableTransaction) {
     return `${t.type}:${t.id}`;
   }
@@ -98,11 +105,11 @@ export function MemberProfileView({
       const res = await fetch("/api/pods/credits/grant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gym: profile.gym, memberId: profile.id, amount: grantAmount, creditType: grantType }),
+        body: JSON.stringify({ gym: profile.gym, memberId: profile.id, amount: grantAmount, creditType: grantType, action: creditAction }),
       });
       const body = await res.json();
       if (body.status !== "ok") {
-        setGrantError(body.message ?? "Could not grant credit.");
+        setGrantError(body.message ?? "Could not change credits.");
         return;
       }
       if (body.creditType === "recovery") setRecoveryBalance(body.newBalance);
@@ -111,6 +118,7 @@ export function MemberProfileView({
       setGrantOpen(false);
       setGrantAmount(1);
       setGrantType("pod");
+      setCreditAction("add");
     } catch {
       setGrantError("Something went wrong. Try again.");
     } finally {
@@ -263,7 +271,19 @@ export function MemberProfileView({
             </span>
             {grantOpen ? (
               <div className="flex items-center gap-2">
-                {(recoveryBalance !== null || offPeakBalance !== null) && (
+                {isAdmin && (
+                  <select
+                    aria-label="Add or remove"
+                    value={creditAction}
+                    onChange={(e) => setCreditAction(e.target.value as "add" | "remove")}
+                    className="rounded-md border border-card-border bg-card px-2 py-1 text-xs text-foreground"
+                    disabled={granting}
+                  >
+                    <option value="add">Add</option>
+                    <option value="remove">Remove</option>
+                  </select>
+                )}
+                {(recoveryBalance !== null || showOffPeak) && (
                   <select
                     aria-label="Credit type"
                     value={grantType}
@@ -271,9 +291,9 @@ export function MemberProfileView({
                     className="rounded-md border border-card-border bg-card px-2 py-1 text-xs text-foreground"
                     disabled={granting}
                   >
-                    <option value="pod">Gym</option>
+                    <option value="pod">{showOffPeak ? "Gym (any time)" : "Gym"}</option>
                     {recoveryBalance !== null && <option value="recovery">Recovery</option>}
-                    {offPeakBalance !== null && <option value="pod_offpeak">Off-peak gym</option>}
+                    {showOffPeak && <option value="pod_offpeak">Gym (off-peak only)</option>}
                   </select>
                 )}
                 <input
@@ -287,13 +307,14 @@ export function MemberProfileView({
                   disabled={granting}
                 />
                 <button type="button" onClick={handleGrantCredit} disabled={granting} className={buttonClass}>
-                  {granting ? "Granting..." : "Confirm"}
+                  {granting ? "Saving..." : creditAction === "remove" ? "Remove" : "Add"}
                 </button>
                 <button
                   type="button"
                   onClick={() => {
                     setGrantOpen(false);
                     setGrantError("");
+                    setCreditAction("add");
                   }}
                   disabled={granting}
                   className={ghostButtonClass}
@@ -303,7 +324,7 @@ export function MemberProfileView({
               </div>
             ) : (
               <button type="button" onClick={() => setGrantOpen(true)} className={buttonClass}>
-                Grant credit
+                {isAdmin ? "Edit credits" : "Grant credit"}
               </button>
             )}
           </div>

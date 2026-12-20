@@ -79,6 +79,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
         creditPacks={creditPacks}
         membershipTiers={membershipTiers}
         trialStatus={trialStatus}
+        isAdmin={scope.role === "admin"}
       />
       {visitCard && <MemberPointsCard gym={profile.gym} memberId={memberId} card={visitCard} />}
     </div>

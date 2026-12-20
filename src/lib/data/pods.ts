@@ -316,15 +316,15 @@ export async function getMemberProfile(memberId: number): Promise<MemberProfile 
     .not("off_peak_hours", "is", null)
     .limit(1);
   if (offPeakRoomsError) throw offPeakRoomsError;
-  let offPeakBalance: number | null = null;
-  if (offPeakRooms && offPeakRooms.length > 0) {
-    const { data: op, error: opError } = await admin.rpc("get_credit_balance", {
-      p_member_id: memberId,
-      p_credit_type: "pod_offpeak",
-    });
-    if (opError) throw opError;
-    offPeakBalance = (op as number) ?? 0;
-  }
+  // Also shown when a member from another gym holds some (they can buy
+  // Croydon's off-peak session too).
+  const { data: op, error: opError } = await admin.rpc("get_credit_balance", {
+    p_member_id: memberId,
+    p_credit_type: "pod_offpeak",
+  });
+  if (opError) throw opError;
+  const offPeakHeld = (op as number) ?? 0;
+  const offPeakBalance = (offPeakRooms ?? []).length > 0 || offPeakHeld !== 0 ? offPeakHeld : null;
 
   return {
     id: data.id,
@@ -607,6 +607,53 @@ export async function grantCreditToMember(
   });
 
   return { status: "ok", newBalance: (balance as number) ?? 0 };
+}
+
+export type RemoveCreditResult =
+  | { status: "ok"; newBalance: number }
+  | { status: "not_found" }
+  | { status: "not_enough"; balance: number }
+  | { status: "error"; message: string };
+
+/**
+ * Takes credits back off a member (a mistaken grant, or tidying up after a
+ * test). A negative 'manual_grant' row, so the ledger stays append-only and
+ * nothing that counts sales or rewards sees it. Never takes the balance
+ * below zero, and never refunds money: that's the Payments section.
+ */
+export async function removeCreditFromMember(
+  gym: GymName,
+  memberId: number,
+  amount: number,
+  actor: StaffActor,
+  creditType = "pod"
+): Promise<RemoveCreditResult> {
+  const admin = createAdminClient();
+  const { data: member, error: lookupError } = await admin.from("members").select("id, gym").eq("id", memberId).maybeSingle();
+  if (lookupError) throw lookupError;
+  if (!member || member.gym !== gym) return { status: "not_found" };
+
+  const { data: before, error: balanceError } = await admin.rpc("get_credit_balance", {
+    p_member_id: memberId,
+    p_credit_type: creditType,
+  });
+  if (balanceError) throw balanceError;
+  const balance = (before as number) ?? 0;
+  if (amount > balance) return { status: "not_enough", balance };
+
+  const { error: insertError } = await admin
+    .from("credits")
+    .insert({ member_id: memberId, amount: -amount, reason: "manual_grant", credit_type: creditType });
+  if (insertError) return { status: "error", message: insertError.message };
+
+  await logAuthEvent({
+    email: actor.email,
+    userId: actor.userId,
+    eventType: "staff_credit_remove",
+    detail: JSON.stringify({ gym, memberId, amount, creditType }),
+  });
+
+  return { status: "ok", newBalance: balance - amount };
 }
 
 export type SetFoundingMemberResult = { status: "ok" } | { status: "not_found" } | { status: "error"; message: string };

@@ -53,6 +53,8 @@ export const grantCreditSchema = z
     memberId: z.number().int().positive(),
     amount: z.number().int().min(1).max(20),
     creditType: z.enum(["pod", "recovery", "pod_offpeak"]).optional(),
+    // "remove" is admin only, checked in the route.
+    action: z.enum(["add", "remove"]).optional(),
   })
   .strict();
 
