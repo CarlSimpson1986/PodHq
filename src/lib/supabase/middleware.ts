@@ -104,8 +104,14 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  // Whether a code is owed comes from `user`, which Supabase just returned,
+  // never from the library's `nextLevel`: that reads the user record inside
+  // the browser's own cookie, so editing the cookie skipped the code
+  // (found 2026-12-21). `currentLevel` is safe: it's in the access token
+  // getUser() has just had verified. No level at all counts as pending.
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  const mfaChallengePending = !!aal && aal.currentLevel !== aal.nextLevel;
+  const hasAuthenticator = !!user.factors?.some((factor) => factor.status === "verified");
+  const mfaChallengePending = hasAuthenticator && aal?.currentLevel !== "aal2";
 
   if (mfaChallengePending) {
     // /api/auth/* routes (e.g. mfa/verify) validate the session themselves

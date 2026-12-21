@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isAuthorizedCronRequest } from "@/lib/auth/cron-auth";
 import { previousMonth, syncDoorHistoryMonth } from "@/lib/door-history";
 
 // Monthly Vercel Cron (vercel.json, 1st of each month) caching the
@@ -11,8 +12,7 @@ import { previousMonth, syncDoorHistoryMonth } from "@/lib/door-history";
 export const maxDuration = 300;
 
 export async function GET(request: NextRequest) {
-  const authHeader = request.headers.get("authorization");
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!isAuthorizedCronRequest(request)) {
     return NextResponse.json({ status: "error", message: "Unauthorized." }, { status: 401 });
   }
 

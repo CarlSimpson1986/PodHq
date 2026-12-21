@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { generateMissingDigests } from "@/lib/assist/digest";
+import { isAuthorizedCronRequest } from "@/lib/auth/cron-auth";
 
 // Vercel Cron invokes this with a GET request and an Authorization header
 // set to `Bearer ${CRON_SECRET}` (the env var it reads automatically) —
@@ -8,8 +9,7 @@ import { generateMissingDigests } from "@/lib/assist/digest";
 // tokens or spam writes. No session/role check here on purpose: this path
 // never represents a real user, only the scheduled job itself.
 export async function GET(request: NextRequest) {
-  const authHeader = request.headers.get("authorization");
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!isAuthorizedCronRequest(request)) {
     return NextResponse.json({ status: "error", message: "Unauthorized." }, { status: 401 });
   }
 

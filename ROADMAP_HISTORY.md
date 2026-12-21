@@ -2697,3 +2697,18 @@ A Croydon member on iPhone reported no way back from Stripe's payment page (had 
 **CROYDON20 (`0131`):** codes apply per item, and items from `0129`/`0130` were never attached. Carl: apply to all, PT and intro included. Run by Carl; all 17 on-sale items confirmed. New items still need ticking in Setup.
 
 **Verified:** 419 client tests, production build, forms and Back button in a browser on Hove's account (no payment made). **Outstanding:** a real payment and credits arriving, a real plan switch, Croydon, an iPhone. Apple/Google Pay in the embedded form need the domain registered in Stripe per gym. A limited-use promo code is claimed when the form opens, so Back then Buy can refuse it.
+
+## 101. Security check of both apps — 2026-12-21
+
+Code audit against the OWASP Top 10 plus a pen test: a forged-session test on this PC and about 50 signed-out requests to the two live sites, all refused. No real accounts, doors or payments used.
+
+**Fixed:**
+- **2FA bypass (podHQ, high).** The gate compared `currentLevel` with the Supabase library's `nextLevel`, which is worked out from the user record in the browser's own cookie. A stolen password plus an edited cookie skipped the code. Refunds, keys and account deletion were still protected by `requireMfaCode`. Now uses the user record Supabase returns (`lib/supabase/middleware.ts`, `lib/auth/next-step.ts`), with a test that runs the real gate.
+- **Packages (both, high).** Next.js 16.3.1 to 16.5.3 (critical advisories), zod, sharp and others. podHQ has no known vulnerabilities. podhq-client has 15 left, all inside `@capacitor/cli` (app build tool) and `firebase-admin`.
+- **Delete-account form (podhq-client, medium).** Its limit passed an IP address to a counter keyed by user id, which errored and let everything through, so staff could be flooded with emails. Now 3 per email and 10 per IP every 15 minutes.
+- **Scheduled jobs (podHQ, low).** Refuse everyone if `CRON_SECRET` is ever missing (`lib/auth/cron-auth.ts`).
+- **Direct database writes (low).** `0132` drops eight unused rules, one of which allowed a booking without a credit. Run by Carl 2026-12-21; the check returned no rows.
+
+**Accepted for now:** anyone who knows an email can lock its password login with 10 wrong tries (a magic link or reset still gets in); the rate limiter lets requests through if the database call fails.
+
+**Not covered:** signed-in attacks on the live sites, Supabase, Vercel, Stripe and PDK settings, the phone apps themselves.

@@ -95,7 +95,8 @@ Full detail in `ROADMAP_HISTORY.md`.
 93. **Croydon auto-opens 21 Dec + app lock question** — #96.
 94. **Door help + staff open door** (`/pods/open-door/[id]`) — reasons, help email, PDK links self-repair. Live. #97.
 95. **Croydon prices, 24h, off-peak** (`0129`-`0130`) — `off_peak_hours`, `pod_offpeak` credit. #99.
-96. **Payment form with Back button + safe plan switch** (podhq-client) — `CROYDON20` on all items (`0131`). #100.
+96. **Payment form with Back button + safe plan switch** (`0131`). #100.
+97. **Security check** (`0132`) — 2FA bypass fixed, Next 16.5.3. #101.
 
 ## Database schema
 

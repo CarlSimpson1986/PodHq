@@ -31,7 +31,9 @@ export async function resolveNextAuthStep(supabase: SupabaseClient): Promise<Aut
   if (!factors?.totp.length) return "mfa_setup_required";
 
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal && aal.currentLevel !== aal.nextLevel) return "mfa_required";
+  // They have an authenticator (checked above), so anything below aal2 owes a
+  // code. Not `nextLevel`: see the note in lib/supabase/middleware.ts.
+  if (aal?.currentLevel !== "aal2") return "mfa_required";
 
   return "ok";
 }
