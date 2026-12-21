@@ -95,6 +95,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 93. **Croydon auto-opens 21 Dec + app lock question** — #96.
 94. **Door help + staff open door** (`/pods/open-door/[id]`) — reasons, help email, PDK links self-repair. Live. #97.
 95. **Croydon prices, 24h, off-peak** (`0129`-`0130`) — `off_peak_hours`, `pod_offpeak` credit. #99.
+96. **Payment form with Back button + safe plan switch** (podhq-client) — `CROYDON20` on all items (`0131`). #100.
 
 ## Database schema
 
@@ -186,9 +187,7 @@ for engagement/usage metrics (active members, at-risk members in Stage 6).
 for some months despite real `Revenue` — cause unknown, an upstream
 pipeline question, not fixable by changing queries.
 Pages that aggregate attendance surface which gyms are missing data rather
-than silently producing a misleadingly low aggregate. (A similar Aylesbury
-Berryfields `Revenue` gap **was** resolved 2026-07-28 — upstream re-run,
-confirmed not app-caused. Full notes in `ROADMAP_HISTORY.md`.)
+than silently producing a misleadingly low aggregate.
 
 **Door access:** PDK at Fairford Leys, Hove and Croydon, Kisi elsewhere;
 entries cached in `door_entries` (Stage 66).

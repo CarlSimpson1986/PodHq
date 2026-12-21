@@ -2685,3 +2685,15 @@ Off-peak: `pod_resources.off_peak_hours` (UK slot-start hours, null elsewhere) a
 **Verified:** 22 booking cases on a throwaway database (peak refused, BST, recovery and Hove unaffected, cancel), client 408 and podHQ 106 tests, both builds, both screens viewed with made-up data. Carl ran `0129` and `0130`; live shop shows the new prices. **Outstanding:** switch the item on, first real off-peak purchase and booking, confirm PDK's Gym Access / Recovery Access groups allow 24 hours, intro pack's 30-day expiry isn't enforced.
 
 **Edit credits (same day):** a member profile's "Grant credit" is "Edit credits" for admins: add or remove gym, off-peak or recovery credits. Removing writes a negative `manual_grant` row (sales, refunds and rewards don't count it), never goes below zero, and is audited as `staff_credit_remove`. Owners can still only add. Admins can give off-peak credits to a member of any gym. Network top-up credits aren't shown or editable here.
+
+## 100. Payment form with a Back button, safe plan switching, CROYDON20 on everything — 2026-12-21
+
+A Croydon member on iPhone reported no way back from Stripe's payment page (had to kill the app), and CROYDON20 refused on some items.
+
+**Payment form (podhq-client):** packs, memberships and vouchers now open Stripe's embedded form in `checkout-panel.tsx` under our own Back bar, so no app store update is needed. Likely cause of the report: Stripe's back arrow sits under the iPhone status bar (not confirmed on a device). Connect and platform gyms need `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` in podhq-client's Vercel; standalone gyms use `gym_stripe_config.publishable_key`. Missing key, or test/live not matching the secret key (`stripe-key-mode.ts`): falls back to the hosted page. Stripe hosts added to the CSP.
+
+**Plan switching (podhq-client):** the old subscription was cancelled before the new one was paid for, so backing out lost the plan. Now the new subscription carries `replaces_subscription_id` and the webhook cancels the old one on its first paid invoice (`plan-switch.ts`). That cancellation is marked, so its "deleted" event no longer removes founding status or emails staff.
+
+**CROYDON20 (`0131`):** codes apply per item, and items from `0129`/`0130` were never attached. Carl: apply to all, PT and intro included. Run by Carl; all 17 on-sale items confirmed. New items still need ticking in Setup.
+
+**Verified:** 419 client tests, production build, forms and Back button in a browser on Hove's account (no payment made). **Outstanding:** a real payment and credits arriving, a real plan switch, Croydon, an iPhone. Apple/Google Pay in the embedded form need the domain registered in Stripe per gym. A limited-use promo code is claimed when the form opens, so Back then Buy can refuse it.
