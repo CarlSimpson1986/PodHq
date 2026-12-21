@@ -2712,3 +2712,5 @@ Code audit against the OWASP Top 10 plus a pen test: a forged-session test on th
 **Accepted for now:** anyone who knows an email can lock its password login with 10 wrong tries (a magic link or reset still gets in); the rate limiter lets requests through if the database call fails.
 
 **Not covered:** signed-in attacks on the live sites, Supabase, Vercel, Stripe and PDK settings, the phone apps themselves.
+
+**Signed-in test, same day:** both apps run on this PC against an empty throwaway database (Docker, all migrations, dummy keys). Member against member, member against podHQ, and a Hove owner against Croydon: all refused, victim's records unchanged. One gap: `/api/bookings` took any date, so a hand-made request could book the past or 400 days ahead. Now limited to what the booking screen offers (`isWithinBookingWindow`, podhq-client), same for joining the waitlist. Staff bookings in podHQ unchanged.
