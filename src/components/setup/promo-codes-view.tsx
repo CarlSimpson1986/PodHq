@@ -49,8 +49,12 @@ function ItemPicker({
   onChange: (itemIds: number[]) => void;
 }) {
   if (items.length === 0) return <p className="text-xs text-muted-foreground">No catalog items for this gym yet.</p>;
+  const groups = [
+    { label: "Memberships", items: items.filter((i) => i.type === "membership") },
+    { label: "Packs", items: items.filter((i) => i.type !== "membership") },
+  ].filter((group) => group.items.length > 0);
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <div className="flex gap-3 text-xs">
         <button type="button" onClick={() => onChange(items.map((i) => i.id))} className="text-foreground underline">
           Select all
@@ -62,26 +66,28 @@ function ItemPicker({
           {selected.length} of {items.length} selected
         </span>
       </div>
-      <div className="flex flex-wrap gap-2">
-        {items.map((item) => {
-          const checked = selected.includes(item.id);
-          return (
-            <label
-              key={item.id}
-              className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 text-xs ${
-                checked ? "border-accent bg-accent/10 text-foreground" : "border-card-border text-muted-foreground"
-              }`}
-            >
-              <input
-                type="checkbox"
-                checked={checked}
-                onChange={() => onChange(checked ? selected.filter((i) => i !== item.id) : [...selected, item.id])}
-              />
-              {item.name} ({item.type === "membership" ? "membership" : "pack"}){!item.enabled && " (not on sale)"}
-            </label>
-          );
-        })}
-      </div>
+      {groups.map((group) => (
+        <fieldset key={group.label}>
+          <legend className="mb-1 text-xs font-medium text-foreground">{group.label}</legend>
+          <div className="grid gap-x-4 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+            {group.items.map((item) => (
+              <label key={item.id} className="flex cursor-pointer items-center gap-2 py-0.5 text-sm text-foreground">
+                <input
+                  type="checkbox"
+                  checked={selected.includes(item.id)}
+                  onChange={() =>
+                    onChange(selected.includes(item.id) ? selected.filter((i) => i !== item.id) : [...selected, item.id])
+                  }
+                />
+                <span>
+                  {item.name}
+                  {!item.enabled && <span className="text-xs text-muted-foreground"> (not on sale)</span>}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
     </div>
   );
 }
@@ -95,6 +101,7 @@ export function PromoCodesView({ gym }: { gym: GymName | null }) {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [showDisabled, setShowDisabled] = useState(false);
   const [editing, setEditing] = useState<{ id: number; itemIds: number[] } | null>(null);
 
   const load = useCallback(async (nextGym: GymName | null) => {
@@ -231,10 +238,16 @@ export function PromoCodesView({ gym }: { gym: GymName | null }) {
     }
   }
 
-  function itemLabel(id: number) {
-    const item = catalogItems.find((i) => i.id === id);
-    return item ? `${item.name} (${item.type === "membership" ? "membership" : "credit pack"})` : `#${id}`;
+  /** One short line, so the table stays readable with many codes. The full list is under "Edit items". */
+  function appliesTo(itemIds: number[]) {
+    const onSale = catalogItems.filter((i) => i.enabled);
+    if (onSale.length > 0 && onSale.every((i) => itemIds.includes(i.id))) return "Everything on sale";
+    if (itemIds.length === 1) return catalogItems.find((i) => i.id === itemIds[0])?.name ?? "1 item";
+    return `${itemIds.length} of ${catalogItems.length} items`;
   }
+
+  const disabledCount = promoCodes.filter((c) => !c.enabled).length;
+  const visibleCodes = showDisabled ? [...promoCodes].sort((a, b) => Number(b.enabled) - Number(a.enabled)) : promoCodes.filter((c) => c.enabled);
 
   if (!gym) {
     return (
@@ -341,23 +354,23 @@ export function PromoCodesView({ gym }: { gym: GymName | null }) {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-card-border text-xs text-muted-foreground">
-                <th className="py-2 font-medium">Code</th>
-                <th className="py-2 font-medium">Discount</th>
-                <th className="py-2 font-medium">Limit</th>
-                <th className="py-2 font-medium">Applies to</th>
-                <th className="py-2 font-medium">Status</th>
+                <th className="whitespace-nowrap py-2 pr-6 font-medium">Code</th>
+                <th className="whitespace-nowrap py-2 pr-6 font-medium">Discount</th>
+                <th className="whitespace-nowrap py-2 pr-6 font-medium">Limit</th>
+                <th className="whitespace-nowrap py-2 pr-6 font-medium">Applies to</th>
+                <th className="whitespace-nowrap py-2 pr-6 font-medium">Status</th>
                 <th className="py-2 font-medium" />
               </tr>
             </thead>
             <tbody>
-              {promoCodes.map((promoCode) => (
+              {visibleCodes.map((promoCode) => (
                 <Fragment key={promoCode.id}>
                   <tr className="border-b border-card-border last:border-b-0">
-                    <td className="py-2 font-mono text-foreground">{promoCode.code}</td>
-                    <td className="py-2 text-foreground">{formatDiscount(promoCode)}</td>
-                    <td className="py-2 text-muted-foreground">{formatLimit(promoCode)}</td>
-                    <td className="py-2 text-muted-foreground">{promoCode.itemIds.map(itemLabel).join(", ")}</td>
-                    <td className="py-2">
+                    <td className="whitespace-nowrap py-2 pr-6 font-mono text-foreground">{promoCode.code}</td>
+                    <td className="whitespace-nowrap py-2 pr-6 text-foreground">{formatDiscount(promoCode)}</td>
+                    <td className="whitespace-nowrap py-2 pr-6 text-muted-foreground">{formatLimit(promoCode)}</td>
+                    <td className="whitespace-nowrap py-2 pr-6 text-muted-foreground">{appliesTo(promoCode.itemIds)}</td>
+                    <td className="whitespace-nowrap py-2 pr-6">
                       <span className={promoCode.enabled ? "text-foreground" : "text-muted-foreground"}>
                         {promoCode.enabled ? "Enabled" : "Disabled"}
                       </span>
@@ -417,6 +430,15 @@ export function PromoCodesView({ gym }: { gym: GymName | null }) {
               ))}
             </tbody>
           </table>
+          {disabledCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowDisabled((v) => !v)}
+              className="mt-3 text-xs text-muted-foreground underline"
+            >
+              {showDisabled ? "Hide" : "Show"} {disabledCount} disabled {disabledCount === 1 ? "code" : "codes"}
+            </button>
+          )}
         </div>
       )}
     </section>

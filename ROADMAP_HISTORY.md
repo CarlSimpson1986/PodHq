@@ -2720,3 +2720,5 @@ Code audit against the OWASP Top 10 plus a pen test: a forged-session test on th
 A code's items could only be chosen when creating it, so changing CROYDON20 took SQL (`0127`, `0131`). Each code in Setup now has "Edit items": a tick list of everything the gym sells, with Select all and Clear. At least one item must stay ticked; the code and every item must belong to the chosen gym (`setPromoCodeItems`). No migration. Discount and usage limit still can't be edited, and new catalog items still need ticking by hand.
 
 **Verified:** types, lint, 114 existing tests. **Outstanding:** never clicked through or saved in a browser (the local admin session stopped at 2FA setup); no new tests were added. First real edit to be checked by Carl.
+
+**Tidier list, same day:** one line per code. "Applies to" is a summary ("Everything on sale", the item name, or "3 of 15 items"); the full list is tick boxes under Memberships and Packs in Edit items and Add new. Disabled codes sit behind a "Show N disabled codes" link. Viewed and clicked through locally with 21 made-up codes; a save to the real database is still unchecked.
