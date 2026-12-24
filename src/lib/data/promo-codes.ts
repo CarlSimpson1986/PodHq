@@ -146,3 +146,47 @@ export async function setPromoCodeEnabled(gym: GymName, id: number, enabled: boo
   if (!data) return { status: "not_found" };
   return { status: "ok" };
 }
+
+export type SetPromoCodeItemsResult =
+  | { status: "ok" }
+  | { status: "not_found" }
+  | { status: "invalid_items" }
+  | { status: "error"; message: string };
+
+/**
+ * Replaces the list of items a code applies to. Both the code and every item
+ * must belong to `gym`. Adds before removing, so a failure part-way never
+ * leaves a live code with no items.
+ */
+export async function setPromoCodeItems(gym: GymName, id: number, itemIds: number[]): Promise<SetPromoCodeItemsResult> {
+  const admin = createAdminClient();
+  const uniqueIds = [...new Set(itemIds)];
+
+  const { data: promoCode, error: promoCodeError } = await admin
+    .from("promo_codes")
+    .select("id")
+    .eq("id", id)
+    .eq("gym", gym)
+    .maybeSingle();
+  if (promoCodeError) return { status: "error", message: promoCodeError.message };
+  if (!promoCode) return { status: "not_found" };
+
+  const { data: items, error: itemsError } = await admin.from("catalog_items").select("id").eq("gym", gym).in("id", uniqueIds);
+  if (itemsError) return { status: "error", message: itemsError.message };
+  if (uniqueIds.length === 0 || (items ?? []).length !== uniqueIds.length) return { status: "invalid_items" };
+
+  const { error: addError } = await admin.from("promo_code_items").upsert(
+    uniqueIds.map((catalogItemId) => ({ promo_code_id: id, catalog_item_id: catalogItemId })),
+    { onConflict: "promo_code_id,catalog_item_id", ignoreDuplicates: true }
+  );
+  if (addError) return { status: "error", message: addError.message };
+
+  const { error: removeError } = await admin
+    .from("promo_code_items")
+    .delete()
+    .eq("promo_code_id", id)
+    .not("catalog_item_id", "in", `(${uniqueIds.join(",")})`);
+  if (removeError) return { status: "error", message: removeError.message };
+
+  return { status: "ok" };
+}

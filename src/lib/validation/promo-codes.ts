@@ -21,4 +21,14 @@ export const createPromoCodeSchema = z
     path: ["discountValue"],
   });
 
-export const setPromoCodeEnabledSchema = z.object({ gym: z.enum(GYM_NAMES).optional(), enabled: z.boolean() }).strict();
+// One change per request: either switch the code on/off, or replace the
+// full list of items it applies to.
+export const updatePromoCodeSchema = z.union([
+  z.object({ gym: z.enum(GYM_NAMES).optional(), enabled: z.boolean() }).strict(),
+  z
+    .object({
+      gym: z.enum(GYM_NAMES).optional(),
+      itemIds: z.array(z.number().int().positive()).min(1, "Select at least one item.").max(100),
+    })
+    .strict(),
+]);

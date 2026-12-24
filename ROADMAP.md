@@ -44,7 +44,7 @@ Full detail in `ROADMAP_HISTORY.md`.
 28. **Setup gym pickers merged** — plus missing `SECRET_ENCRYPTION_KEY` fixed.
 29. **Stripe Connect — Hove pilot** — per-gym Connect accounts, direct charges. Verified live end-to-end 2026-08-20.
 30-33. **Hove setup** — pricing, hours, combo memberships, Founding flag. Live.
-34. **Promo codes** — gym-scoped, atomic `redeem_promo_code()` RPC. Live 2026-08-22.
+34. **Promo codes** — gym-scoped, atomic `redeem_promo_code()` RPC; items editable. #102.
 35. **`members` wiped** — 24 QA rows, 2026-08-22.
 36. **`cancel_booking()` 3hr window** (`0046`) — reverted by `0064`, restored by `0115`.
 37. **Chat Questions + Help FAQ** (`/chat-questions`, `0063`). Live.

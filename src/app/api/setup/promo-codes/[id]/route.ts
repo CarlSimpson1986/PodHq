@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createSessionClient } from "@/lib/supabase/server";
 import { getGymScope } from "@/lib/auth/gym-scope";
-import { setPromoCodeEnabled } from "@/lib/data/promo-codes";
-import { setPromoCodeEnabledSchema } from "@/lib/validation/promo-codes";
+import { setPromoCodeEnabled, setPromoCodeItems } from "@/lib/data/promo-codes";
+import { updatePromoCodeSchema } from "@/lib/validation/promo-codes";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { resolveGym } from "@/lib/auth/resolve-gym";
 
@@ -38,7 +38,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
 
     const body = await request.json().catch(() => null);
-    const parsed = setPromoCodeEnabledSchema.safeParse(body);
+    const parsed = updatePromoCodeSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { status: "error", message: parsed.error.issues[0]?.message ?? "Invalid request." },
@@ -51,7 +51,16 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       return NextResponse.json({ status: "error", message: "A valid gym must be specified." }, { status: 400 });
     }
 
-    const result = await setPromoCodeEnabled(gym, promoCodeId, parsed.data.enabled);
+    const result =
+      "itemIds" in parsed.data
+        ? await setPromoCodeItems(gym, promoCodeId, parsed.data.itemIds)
+        : await setPromoCodeEnabled(gym, promoCodeId, parsed.data.enabled);
+    if (result.status === "invalid_items") {
+      return NextResponse.json(
+        { status: "error", message: "One of those items isn't sold at this gym. Refresh and try again." },
+        { status: 400 }
+      );
+    }
     if (result.status === "not_found") {
       return NextResponse.json({ status: "error", message: "Promo code not found." }, { status: 404 });
     }

@@ -2714,3 +2714,9 @@ Code audit against the OWASP Top 10 plus a pen test: a forged-session test on th
 **Not covered:** signed-in attacks on the live sites, Supabase, Vercel, Stripe and PDK settings, the phone apps themselves.
 
 **Signed-in test, same day:** both apps run on this PC against an empty throwaway database (Docker, all migrations, dummy keys). Member against member, member against podHQ, and a Hove owner against Croydon: all refused, victim's records unchanged. One gap: `/api/bookings` took any date, so a hand-made request could book the past or 400 days ahead. Now limited to what the booking screen offers (`isWithinBookingWindow`, podhq-client), same for joining the waitlist. Staff bookings in podHQ unchanged.
+
+## 102. Edit which items a promo code works on — 2026-12-24
+
+A code's items could only be chosen when creating it, so changing CROYDON20 took SQL (`0127`, `0131`). Each code in Setup now has "Edit items": a tick list of everything the gym sells, with Select all and Clear. At least one item must stay ticked; the code and every item must belong to the chosen gym (`setPromoCodeItems`). No migration. Discount and usage limit still can't be edited, and new catalog items still need ticking by hand.
+
+**Verified:** types, lint, 114 existing tests. **Outstanding:** never clicked through or saved in a browser (the local admin session stopped at 2FA setup); no new tests were added. First real edit to be checked by Carl.

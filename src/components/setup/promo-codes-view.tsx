@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import type { PromoCode, DiscountType, UsageLimitType } from "@/lib/data/promo-codes";
 import type { CatalogItem } from "@/lib/data/catalog";
 import type { GymName } from "@/lib/data/types";
@@ -39,6 +39,53 @@ const emptyForm: FormState = {
   itemIds: [],
 };
 
+function ItemPicker({
+  items,
+  selected,
+  onChange,
+}: {
+  items: CatalogItem[];
+  selected: number[];
+  onChange: (itemIds: number[]) => void;
+}) {
+  if (items.length === 0) return <p className="text-xs text-muted-foreground">No catalog items for this gym yet.</p>;
+  return (
+    <div className="space-y-2">
+      <div className="flex gap-3 text-xs">
+        <button type="button" onClick={() => onChange(items.map((i) => i.id))} className="text-foreground underline">
+          Select all
+        </button>
+        <button type="button" onClick={() => onChange([])} className="text-foreground underline">
+          Clear
+        </button>
+        <span className="text-muted-foreground">
+          {selected.length} of {items.length} selected
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {items.map((item) => {
+          const checked = selected.includes(item.id);
+          return (
+            <label
+              key={item.id}
+              className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 text-xs ${
+                checked ? "border-accent bg-accent/10 text-foreground" : "border-card-border text-muted-foreground"
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={() => onChange(checked ? selected.filter((i) => i !== item.id) : [...selected, item.id])}
+              />
+              {item.name} ({item.type === "membership" ? "membership" : "pack"}){!item.enabled && " (not on sale)"}
+            </label>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function PromoCodesView({ gym }: { gym: GymName | null }) {
   const [promoCodes, setPromoCodes] = useState<PromoCode[]>([]);
   const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
@@ -48,6 +95,7 @@ export function PromoCodesView({ gym }: { gym: GymName | null }) {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [editing, setEditing] = useState<{ id: number; itemIds: number[] } | null>(null);
 
   const load = useCallback(async (nextGym: GymName | null) => {
     if (!nextGym) {
@@ -83,12 +131,11 @@ export function PromoCodesView({ gym }: { gym: GymName | null }) {
     // synchronously from the effect body itself. No initial-render skip
     // (unlike catalog-view.tsx): this component has no server-provided
     // initial data, it always needs to fetch, including on mount.
-    queueMicrotask(() => load(gym));
+    queueMicrotask(() => {
+      setEditing(null);
+      load(gym);
+    });
   }, [gym, load]);
-
-  function toggleItem(id: number) {
-    setForm((f) => ({ ...f, itemIds: f.itemIds.includes(id) ? f.itemIds.filter((i) => i !== id) : [...f.itemIds, id] }));
-  }
 
   async function handleCreate() {
     if (!gym) return;
@@ -148,6 +195,34 @@ export function PromoCodesView({ gym }: { gym: GymName | null }) {
         setError(body.message ?? "Could not update this promo code.");
         return;
       }
+      load(gym);
+    } catch {
+      setError("Something went wrong. Try again.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleSaveItems() {
+    if (!gym || !editing) return;
+    if (editing.itemIds.length === 0) {
+      setError("Select at least one item. To stop a code working altogether, disable it instead.");
+      return;
+    }
+    setBusyId(editing.id);
+    setError("");
+    try {
+      const res = await fetch(`/api/setup/promo-codes/${editing.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ gym, itemIds: editing.itemIds }),
+      });
+      const body = await res.json();
+      if (body.status !== "ok") {
+        setError(body.message ?? "Could not update this promo code.");
+        return;
+      }
+      setEditing(null);
       load(gym);
     } catch {
       setError("Something went wrong. Try again.");
@@ -234,20 +309,7 @@ export function PromoCodesView({ gym }: { gym: GymName | null }) {
 
           <div>
             <p className="mb-1 text-xs text-muted-foreground">Applies to (select at least one):</p>
-            <div className="flex flex-wrap gap-2">
-              {catalogItems.map((item) => (
-                <label
-                  key={item.id}
-                  className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 text-xs ${
-                    form.itemIds.includes(item.id) ? "border-accent bg-accent/10 text-foreground" : "border-card-border text-muted-foreground"
-                  }`}
-                >
-                  <input type="checkbox" checked={form.itemIds.includes(item.id)} onChange={() => toggleItem(item.id)} className="sr-only" />
-                  {item.name} ({item.type === "membership" ? "membership" : "pack"})
-                </label>
-              ))}
-              {catalogItems.length === 0 && <p className="text-xs text-muted-foreground">No catalog items for this gym yet.</p>}
-            </div>
+            <ItemPicker items={catalogItems} selected={form.itemIds} onChange={(itemIds) => setForm((f) => ({ ...f, itemIds }))} />
           </div>
 
           <div className="flex gap-2">
@@ -289,27 +351,69 @@ export function PromoCodesView({ gym }: { gym: GymName | null }) {
             </thead>
             <tbody>
               {promoCodes.map((promoCode) => (
-                <tr key={promoCode.id} className="border-b border-card-border last:border-b-0">
-                  <td className="py-2 font-mono text-foreground">{promoCode.code}</td>
-                  <td className="py-2 text-foreground">{formatDiscount(promoCode)}</td>
-                  <td className="py-2 text-muted-foreground">{formatLimit(promoCode)}</td>
-                  <td className="py-2 text-muted-foreground">{promoCode.itemIds.map(itemLabel).join(", ")}</td>
-                  <td className="py-2">
-                    <span className={promoCode.enabled ? "text-foreground" : "text-muted-foreground"}>
-                      {promoCode.enabled ? "Enabled" : "Disabled"}
-                    </span>
-                  </td>
-                  <td className="py-2 text-right">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleEnabled(promoCode)}
-                      disabled={busyId === promoCode.id}
-                      className={secondaryButtonClass}
-                    >
-                      {busyId === promoCode.id ? "Working..." : promoCode.enabled ? "Disable" : "Enable"}
-                    </button>
-                  </td>
-                </tr>
+                <Fragment key={promoCode.id}>
+                  <tr className="border-b border-card-border last:border-b-0">
+                    <td className="py-2 font-mono text-foreground">{promoCode.code}</td>
+                    <td className="py-2 text-foreground">{formatDiscount(promoCode)}</td>
+                    <td className="py-2 text-muted-foreground">{formatLimit(promoCode)}</td>
+                    <td className="py-2 text-muted-foreground">{promoCode.itemIds.map(itemLabel).join(", ")}</td>
+                    <td className="py-2">
+                      <span className={promoCode.enabled ? "text-foreground" : "text-muted-foreground"}>
+                        {promoCode.enabled ? "Enabled" : "Disabled"}
+                      </span>
+                    </td>
+                    <td className="space-x-2 whitespace-nowrap py-2 text-right">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setError("");
+                          setEditing({ id: promoCode.id, itemIds: promoCode.itemIds });
+                        }}
+                        disabled={busyId !== null}
+                        className={secondaryButtonClass}
+                      >
+                        Edit items
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleEnabled(promoCode)}
+                        disabled={busyId === promoCode.id}
+                        className={secondaryButtonClass}
+                      >
+                        {busyId === promoCode.id ? "Working..." : promoCode.enabled ? "Disable" : "Enable"}
+                      </button>
+                    </td>
+                  </tr>
+                  {editing?.id === promoCode.id && (
+                    <tr className="border-b border-card-border last:border-b-0">
+                      <td colSpan={6} className="space-y-3 py-3">
+                        <p className="text-xs text-muted-foreground">
+                          {promoCode.code} works on the ticked items. On a membership, the discount comes off every monthly payment.
+                        </p>
+                        <ItemPicker
+                          items={catalogItems}
+                          selected={editing.itemIds}
+                          onChange={(itemIds) => setEditing({ id: promoCode.id, itemIds })}
+                        />
+                        <div className="flex gap-2">
+                          <button type="button" onClick={handleSaveItems} disabled={busyId !== null} className={buttonClass}>
+                            {busyId === promoCode.id ? "Saving..." : "Save"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditing(null);
+                              setError("");
+                            }}
+                            className={secondaryButtonClass}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               ))}
             </tbody>
           </table>
